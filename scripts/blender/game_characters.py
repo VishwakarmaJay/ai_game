@@ -2,13 +2,20 @@
 blender -b --factory-startup --python-exit-code 1 -P game_characters.py -- UAL1.glb UAL2.glb out_dir
 Needs MPFB with the MakeHuman system assets. The clips come from Quaternius' Universal Animation Library 1 and 2 (CC0).
 The source and MPFB's game_engine skeleton share bone names, so rotations and the hip movement are both copied."""
-import bpy, sys, os, math, addon_utils
-from mathutils import Vector, Matrix, kdtree
+import bpy, sys, os, math, types, addon_utils
+import numpy as np
+from mathutils.bvhtree import BVHTree
+from mathutils import Vector, Matrix, Quaternion, kdtree
 ual1, ual2, out = map(os.path.abspath, sys.argv[sys.argv.index("--") + 1:])
-# new name: (library, source clip). "-loop" makes Godot repeat it.
-PLAYER = {"Idle-loop": (1, "Idle_Loop"), "SwordIdle-loop": (1, "Sword_Idle"), "Run-loop": (1, "Sprint_Loop"), "Roll": (1, "Roll"), "Hit": (1, "Hit_Chest"), "Death": (1, "Death01"),
-          "SwordA": (2, "Sword_Regular_A"), "SwordB": (2, "Sword_Regular_B"), "SwordC": (2, "Sword_Regular_C"), "SwordCombo": (2, "Sword_Regular_Combo"),
-          "SwordDash": (2, "Sword_Dash"), "Shoot": (1, "Spell_Simple_Shoot"), "Throw": (2, "OverhandThrow"), "Charge-loop": (1, "Spell_Simple_Idle_Loop")}
+# new name: (library, source clip, mirrored). "-loop" makes Godot repeat it. The spells were made for the left hand; ours holds the wand in the right.
+PLAYER = {"Idle-loop": (1, "Idle_Loop"), "SwordIdle-loop": (1, "Sword_Idle"), "WandIdle-loop": (1, "Idle_Torch_Loop", True),
+          "Walk-loop": (1, "Walk_Loop"), "Jog-loop": (1, "Jog_Fwd_Loop"), "Run-loop": (1, "Sprint_Loop"),
+          "Roll": (1, "Roll"), "Hit": (1, "Hit_Chest"), "Knockback": (2, "Hit_Knockback"), "Death": (1, "Death01"),
+          "SwordA": (2, "Sword_Regular_A"), "SwordARec": (2, "Sword_Regular_A_Rec"), "SwordB": (2, "Sword_Regular_B"), "SwordBRec": (2, "Sword_Regular_B_Rec"),
+          "SwordC": (2, "Sword_Regular_C"), "SwordCombo": (2, "Sword_Regular_Combo"), "SwordHeavy": (2, "Sword_Heavy_Combo"), "SwordChop": (1, "Sword_Attack"),
+          "SwordDash": (2, "Sword_Dash"), "Shoot": (1, "Spell_Simple_Shoot", True), "SpellEnter": (1, "Spell_Simple_Enter", True), "SpellExit": (1, "Spell_Simple_Exit", True),
+          "Charge-loop": (1, "Spell_Simple_Idle_Loop", True), "Throw": (2, "OverhandThrow"), "Jab": (1, "Punch_Jab"), "Cross": (1, "Punch_Cross"), "Hook": (2, "Melee_Hook")}
+CYCLES = ("Walk-loop", "Jog-loop", "Run-loop")  # these start at the same foot, so the game can blend them step for step
 HOLLOW = {"Idle-loop": (2, "Zombie_Idle_Loop"), "Walk-loop": (1, "Jog_Fwd_Loop"), "Scratch": (2, "Zombie_Scratch"),
           "Hit": (1, "Hit_Chest"), "Death": (1, "Death01")}
 sc = bpy.context.scene
@@ -76,14 +83,16 @@ for p in me.polygons: p.material_index = 0 if find(p.vertices[0]) in shirt else 
 # --- tunic skirt and belt: rings draped round the widest point of the clothes, weights copied from the nearest cloth
 cloth = [suit.matrix_world @ v.co for v in me.vertices]; names = {g.index: g.name for g in suit.vertex_groups}
 tree = kdtree.KDTree(len(cloth)); [tree.insert(c, i) for i, c in enumerate(cloth)]; tree.balance()
-SEG = 32; waist = hip + .07; mid = Vector((0, bone["pelvis"].y, 0))
+SEG = 40; waist = hip + .07; mid = Vector((0, bone["pelvis"].y, 0))
+me.calc_loop_triangles(); skin = BVHTree.FromPolygons(cloth, [tuple(x.vertices) for x in me.loop_triangles])
 def ring(z, margin, least=None):
-    r = [0.0] * SEG
-    for c in cloth:
-        if abs(c.z - z) < .05 and abs(c.x) < .35:
-            i = round(math.atan2(c.x, -(c.y - mid.y)) / math.tau * SEG) % SEG; d = math.hypot(c.x, c.y - mid.y)
-            for k in (-1, 0, 1): r[(i + k) % SEG] = max(r[(i + k) % SEG], d)
-    r = [(r[i - 1] + r[i] * 2 + r[(i + 1) % SEG]) / 4 + margin for i in range(SEG)]
+    r = []
+    for i in range(SEG):                      # look inward from outside: the first cloth met is the surface
+        a = i / SEG * math.tau; d = Vector((math.sin(a), -math.cos(a), 0))
+        hit = [skin.ray_cast(Vector((0, mid.y, z + dz)) + d * .32, -d, .32)[3] for dz in (-.02, 0, .02)]
+        r.append(max([.32 - h for h in hit if h is not None] or [0]))
+    for i in range(SEG): r[i] = r[i] or max(r[i - 1], r[(i + 1) % SEG])
+    r = [max(r[i], (r[i - 1] + r[i] * 2 + r[(i + 1) % SEG]) / 4) + margin for i in range(SEG)]
     return [max(a, b) for a, b in zip(r, least)] if least else r
 def tube(name, rows, mat):
     co = [Vector((math.sin(i / SEG * math.tau) * r[i], mid.y - math.cos(i / SEG * math.tau) * r[i], z)) for z, r in rows for i in range(SEG)]
@@ -131,11 +140,22 @@ husk.data.calc_loop_triangles(); d = husk.modifiers.new("d", 'DECIMATE'); d.rati
 husk.modifiers.move(len(husk.modifiers) - 1, 0); bpy.ops.object.modifier_apply(modifier="d")
 bpy.ops.object.select_all(action='DESELECT')
 hero = [body, suit, shoes, hair, eyes, brows, skirt, belt]
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import mage_outfit                            # the Mage: same body and skeleton, own clothes
+mage = mage_outfit.build(types.SimpleNamespace(**globals()))
 for o in hero: o.select_set(True)
 bpy.context.view_layer.objects.active = body; bpy.ops.object.join(); body.name = "SK_Player"
-for o in (body, husk):
+bpy.ops.object.select_all(action='DESELECT')
+for o in mage: o.select_set(True)
+bpy.context.view_layer.objects.active = mage[0]; bpy.ops.object.join(); mage = mage[0]; mage.name = "SK_Mage"
+for o in (body, husk, mage):
     bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active = o
     for g in [g for g in o.vertex_groups if g.name not in bone]: o.vertex_groups.remove(g)
+    # softer joints under the arms and at the waist: the cloth folds instead of tearing
+    bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='DESELECT'); bpy.ops.object.mode_set(mode='OBJECT')
+    soft_ = {i for i, m in enumerate(o.data.materials) if m.name.startswith(("tunic", "robe", "husk"))}
+    for p in o.data.polygons: p.select = p.material_index in soft_ and all(abs((o.matrix_world @ o.data.vertices[v].co).x) < .42 for v in p.vertices)
+    bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.object.vertex_group_smooth(group_select_mode='ALL', factor=.5, repeat=6, expand=0); bpy.ops.object.mode_set(mode='OBJECT')
     bpy.ops.object.vertex_group_limit_total(limit=4); bpy.ops.object.vertex_group_normalize_all(lock_active=False)
 
 # --- clips
@@ -149,8 +169,10 @@ AIM = {}
 for s in "lr":
     AIM.update({f"upperarm_{s}": f"lowerarm_{s}", f"lowerarm_{s}": f"hand_{s}", f"hand_{s}": f"middle_01_{s}", f"thigh_{s}": f"calf_{s}", f"calf_{s}": f"foot_{s}"})
     for f in ("thumb", "index", "middle", "ring", "pinky"): AIM.update({f"{f}_01_{s}": f"{f}_02_{s}", f"{f}_02_{s}": f"{f}_03_{s}"})
+GRIP = {}  # right finger rotations of the sword guard; every player clip gets them, so the hand never opens
+FINGERS = [f"{f}_{k}_r" for f in ("thumb", "index", "middle", "ring", "pinky") for k in ("01", "02", "03")]
 order = [b for b in rig.data.bones]; rest = {b.name: b.matrix_local.copy() for b in order}
-def retarget(name, which, clip):
+def retarget(name, which, clip, mirror=False, grip=False):
     src, acts = lib[which]
     if clip not in acts: sys.exit(f"no clip {clip}")
     act = acts[clip]; src.animation_data_create().action = act; src.animation_data.action_slot = act.slots[0]
@@ -166,19 +188,31 @@ def retarget(name, which, clip):
     scale = rest["pelvis"].translation.z / at("pelvis").z
     new = bpy.data.actions.new(name); rig.animation_data_create().action = new
     f0, f1 = map(round, act.frame_range); feet = {"l": [], "r": []}
-    for f in range(f0, f1 + 1):
+    frames = list(range(f0, f1 + 1))
+    if name in CYCLES:                        # start where the left foot is farthest forward
+        def reach(f): sc.frame_set(f); return (W @ src.pose.bones[sname["ball_l"]].head).y - (W @ src.pose.bones[sname["pelvis"]].head).y
+        first = min(frames[:-1], key=reach); frames = frames[frames.index(first):-1] + frames[:frames.index(first) + 1]
+    for k, f in enumerate(frames):
         sc.frame_set(f); R = {}
+        turn = {}                             # how far each bone has turned from rest, in world space
+        for b in order:
+            if sname[b.name]: turn[b.name] = wq @ src.pose.bones[sname[b.name]].matrix.to_quaternion() @ srest[b.name].inverted() @ fix.get(b.name, Quaternion())
+        if mirror:
+            other = lambda n: n[:-1] + {"l": "r", "r": "l"}[n[-1]] if n[-2:] in ("_l", "_r") else n
+            turn = {n: Quaternion((turn[other(n)].w, turn[other(n)].x, -turn[other(n)].y, -turn[other(n)].z)) for n in turn}
         for b in order:
             n, pb = b.name, rig.pose.bones[b.name]; up = b.parent.name if b.parent else None
             flat = (R[up] @ rest[up].to_quaternion().inverted() if up else Matrix().to_quaternion()) @ rest[n].to_quaternion()
             if n.lower() == "root" or not sname[n]: R[n] = flat; continue
-            now = wq @ src.pose.bones[sname[n]].matrix.to_quaternion()
-            R[n] = now @ srest[n].inverted() @ (fix[n] if n in fix else Matrix().to_quaternion()) @ rest[n].to_quaternion()
-            pb.rotation_mode = 'QUATERNION'; q = flat.inverted() @ R[n]; q.make_compatible(pb.rotation_quaternion) if f > f0 else None
-            pb.rotation_quaternion = q; pb.keyframe_insert("rotation_quaternion", frame=f - f0)
+            R[n] = turn[n] @ rest[n].to_quaternion()
+            pb.rotation_mode = 'QUATERNION'; q = flat.inverted() @ R[n]
+            if grip and n in GRIP: q = GRIP[n].copy(); R[n] = flat @ q
+            q.make_compatible(pb.rotation_quaternion) if k else None
+            pb.rotation_quaternion = q; pb.keyframe_insert("rotation_quaternion", frame=k)
             if n == "pelvis":
                 move = (W @ src.pose.bones[sname[n]].head - at(n)) * scale
-                pb.location = rest[n].to_quaternion().inverted() @ move; pb.keyframe_insert("location", frame=f - f0)
+                if mirror: move.x = -move.x
+                pb.location = rest[n].to_quaternion().inverted() @ move; pb.keyframe_insert("location", frame=k)
         P = {}
         for b in order:                      # foot positions, for the walking speed and the floor check
             n = b.name
@@ -192,8 +226,54 @@ def retarget(name, which, clip):
     print(f"CLIP {name:12} {(f1 - f0) / 30:.2f}s  ground speed {speed[len(speed) // 2]:.2f} m/s  lowest foot {low * 100:+.1f} cm")
     return new
 
-def export(ob, clips, path):
-    acts = [retarget(n, *v) for n, v in clips.items()]
+HANDLE = .0125  # radius in metres of every weapon's grip
+FLESH = .008    # half a finger's thickness
+def fist():
+    """Lay a handle on the skin of the palm, curl every finger bone until it touches, and put the bone weapon_r on the handle's axis."""
+    act = retarget("guard", *PLAYER["SwordIdle-loop"]); sc.frame_set(0); bpy.context.view_layer.update()
+    P = lambda n: rest[n].translation
+    ax = (P("index_01_r") - P("pinky_01_r")).normalized(); out_ = P("middle_01_r") - P("hand_r"); out_ = (out_ - ax * out_.dot(ax)).normalized()
+    palm = ax.cross(out_)
+    to_rest = rest["hand_r"] @ rig.pose.bones["hand_r"].matrix.inverted()
+    if (to_rest @ rig.pose.bones["middle_03_r"].matrix.translation - P("middle_03_r")).dot(palm) < 0: palm = -palm     # the side the guard curls to
+    rig.animation_data.action = None; bpy.data.actions.remove(act)
+    spot = (P("index_01_r") + P("middle_01_r") + P("ring_01_r") + P("pinky_01_r")) / 4 - out_ * .012        # just behind the knuckles
+    hands = {g.index for g in body.vertex_groups if g.name == "hand_r" or g.name.endswith("_01_r") and g.name[:5] != "thumb"}
+    skin_ = max(((body.matrix_world @ v.co) - spot).dot(palm) for v in body.data.vertices if any(g.group in hands and g.weight > .3 for g in v.groups)
+                and abs(((body.matrix_world @ v.co) - spot).dot(out_)) < .012 and abs(((body.matrix_world @ v.co) - spot).dot(ax)) < .03)
+    centre = spot + palm * (skin_ + HANDLE - .001)
+    hinge = out_.cross(palm)
+    def gap(a, b):                            # from the handle's axis to the outer part of a finger bone, across the handle
+        flat = [((a.lerp(b, s) - centre) - ax * (a.lerp(b, s) - centre).dot(ax)).length for s in (.4, .55, .7, .85, 1)]; return min(flat)
+    D_ = {}
+    def put(n, up, now):
+        D_[n] = now; GRIP[n] = (rest[n].to_quaternion().inverted() @ D_.get(up, Quaternion()).inverted() @ now @ rest[n].to_quaternion()).normalized()
+    for f in ("index", "middle", "ring", "pinky"):
+        names = [f"{f}_{k}_r" for k in ("01", "02", "03")]; ends = [P(names[1]), P(names[2]), P(names[2]) + (P(names[2]) - P(names[1])).normalized() * .022]
+        way = (P(names[2]) - P(names[0])).normalized(); splay = math.asin(way.dot(ax))
+        now = min((Quaternion(palm, s * splay * .85) for s in (1, -1)), key=lambda q: abs((q @ way).dot(ax)))     # fingers side by side
+        at = P(names[0])
+        for k, n in enumerate(names):
+            for deg in range(0, (100, 110, 75)[k] + 1):
+                q = Quaternion(hinge, math.radians(deg)) @ now; end = at + q @ (ends[k] - P(n))
+                if gap(at, end) <= HANDLE + FLESH: break
+            put(n, names[k - 1] if k else None, q); now, at = q, end
+            print(f"FIST {n} turned {deg}, {gap(at, end) * 1000:.0f} mm from the axis")
+    # the thumb rises beside the handle and lies across it, over the fingers
+    names = [f"thumb_{k}_r" for k in ("01", "02", "03")]; ends = [P(names[1]), P(names[2]), P(names[2]) + (P(names[2]) - P(names[1])).normalized() * .025]; at = P(names[0]); now = Quaternion()
+    for k, (n, deg, up) in enumerate(zip(names, (58, 48, 2), (.15, .0, -.1))):
+        aim = (out_ * math.cos(math.radians(deg)) + palm * math.sin(math.radians(deg)) + ax * up).normalized()
+        now = (now @ (ends[k] - P(n))).rotation_difference(aim) @ now; end = at + now @ (ends[k] - P(n)); put(n, names[k - 1] if k else None, now)
+        print(f"FIST {n} {gap(at, end) * 1000:.0f} mm from the axis"); at = end
+    print(f"FIST palm skin {skin_ * 1000:.0f} mm from the knuckle line")
+    bpy.ops.object.select_all(action='DESELECT'); bpy.context.view_layer.objects.active = rig; rig.select_set(True)
+    for pb in rig.pose.bones: pb.matrix_basis.identity()
+    bpy.ops.object.mode_set(mode='EDIT'); b = rig.data.edit_bones.new("weapon_r"); b.head = rig.matrix_world.inverted() @ centre; b.tail = b.head + ax * .1
+    b.parent = rig.data.edit_bones["hand_r"]; b.use_connect = False; b.align_roll(ax.cross(-out_)); bpy.ops.object.mode_set(mode='OBJECT')  # local X = the knuckles, where a blade's edge goes
+    order[:] = [b for b in rig.data.bones]; rest.update({b.name: b.matrix_local.copy() for b in order})
+
+def export(ob, clips, path, grip=False):
+    acts = [retarget(n, *v, grip=grip) for n, v in clips.items()]
     bpy.ops.object.select_all(action='DESELECT'); rig.select_set(True); ob.select_set(True); bpy.context.view_layer.objects.active = rig
     rig.animation_data.action = None
     for pb in rig.pose.bones: pb.matrix_basis.identity()
@@ -204,5 +284,7 @@ def export(ob, clips, path):
     for a in acts: bpy.data.actions.remove(a)
     ob.data.calc_loop_triangles(); print("RESULT", os.path.basename(path), "tris", len(ob.data.loop_triangles), "size", [round(max((ob.matrix_world @ v.co)[i] for v in ob.data.vertices) - min((ob.matrix_world @ v.co)[i] for v in ob.data.vertices), 2) for i in range(3)], "KB", os.path.getsize(path) // 1024)
 
-export(body, PLAYER, os.path.join(out, "player.glb"))
+fist()
+export(body, PLAYER, os.path.join(out, "player.glb"), True)
+export(mage, PLAYER, os.path.join(out, "mage.glb"), True)
 export(husk, HOLLOW, os.path.join(out, "hollow.glb"))

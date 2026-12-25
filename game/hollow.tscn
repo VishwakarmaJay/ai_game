@@ -22,8 +22,8 @@ shape = SubResource("shape")
 [node name="Human" type="Node3D" parent="Body"]
 script = ExtResource("2")
 model = ExtResource("3")
-run_clip = &"Walk"
-run_speed = 3.0
+gaits = Array[Vector2]([Vector2(6, 5.665)])
+gait_clips = Array[StringName]([&"Walk"])
 
 [node name="Label" type="Label3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, 0)

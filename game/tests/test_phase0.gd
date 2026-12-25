@@ -237,6 +237,7 @@ func test_player() -> bool:
 	player._yaw = 0.0
 	var dummy: Hollow = main.get_node("Dummy")
 	await tap(&"attack")
+	await ticks(14)  # the cut lands when the blade passes
 	ok(is_equal_approx(dummy.combo, player.basic_damage()), "sword hits the dummy")
 	player.cls = "Mage"
 	player.revive(Vector3(0, 0.05, 6))
@@ -277,7 +278,7 @@ func test_enemy_and_waves() -> bool:
 
 func test_human() -> bool:
 	for form: StringName in Skill.FORMS:
-		ok(player.human.player.has_animation(Player.CLIPS[form][0]), "%s has a clip" % form)
+		ok(player.human.player.has_animation(player.style_of(form).clips[form][0]), "%s has a clip" % form)
 	for clip: StringName in [&"Idle", &"SwordIdle", &"Run", &"Roll", &"Hit", &"Death", &"Charge", &"SwordA", &"SwordB"]:
 		ok(player.human.player.has_animation(clip), "player clip %s" % clip)
 	var hollow: Hollow = main.get_node("Dummy")
@@ -287,7 +288,7 @@ func test_human() -> bool:
 	var hand := func() -> Vector3: return skel.global_transform * skel.get_bone_global_pose(skel.find_bone("hand_r")).origin
 	var head := func() -> float: return (skel.global_transform * skel.get_bone_global_pose(skel.find_bone("head")).origin).y
 	await ticks(20)
-	ok(player.sword.global_position.distance_to(hand.call()) < 0.2, "the sword is in the hand")
+	ok(player.style.weapon.global_position.distance_to(hand.call()) < 0.2, "the sword is in the hand")
 	ok(head.call() > 1.2 and head.call() < 1.8, "stands upright (%s)" % head.call())  # sword guard bends the knees: 1.36
 	var still: Vector3 = hand.call()
 	player.animate(&"slash")

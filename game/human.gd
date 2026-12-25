@@ -1,55 +1,96 @@
 class_name Human
 extends Node3D
-## An animated human body. move() blends idle and run; act() plays one clip on top, on the whole
-## body or only above the hips so the legs keep running.
+## An animated human body. move() walks, runs and sprints without sliding feet; act() plays one clip
+## on top, on the whole body or only above the hips so the legs keep running.
 
 @export var model: PackedScene
-@export var run_clip := &"Run"
-@export var run_speed := 5.5  ## ground speed at which the run clip looks right
+## For each clip, slowest first: the speed at which it plays alone, and the metres one cycle covers.
+## The clips start on the same foot, so they blend step for step.
+@export var gaits: Array[Vector2] = []
+@export var gait_clips: Array[StringName] = []
 
 var skeleton: Skeleton3D
 var player: AnimationPlayer
+var pose: HumanPose
 
-var _tree := AnimationTree.new()
-var _idle := AnimationNodeAnimation.new()
-var _act := AnimationNodeAnimation.new()
-var _shot := AnimationNodeOneShot.new()
+var _body: Node3D
+var _tree: AnimationTree
+var _idle: AnimationNodeAnimation
+var _act: AnimationNodeAnimation
+var _shot: AnimationNodeOneShot
+var _item: Node3D
+var _speed := 0.0
+var _angle := 0.0
+var _backward := false
+var _step := 0.0  ## place in the walking cycle, 0 to 1
+var _stand := &"Idle"
+var _rate := 1.0
+var _hold := 0.0
 
 
 func _ready() -> void:
-	var body := model.instantiate()
-	body.rotation.y = PI  # models face +Z, the game faces -Z
-	add_child(body)
-	skeleton = body.find_children("*", "Skeleton3D")[0]
-	player = body.find_children("*", "AnimationPlayer")[0]
+	_build()
+
+
+## Another outfit on the same skeleton. What the hand holds stays in the hand.
+func wear(outfit: PackedScene) -> void:
+	if outfit == model:
+		return
+	if _item:
+		_item.get_parent().remove_child(_item)
+	model = outfit
+	_tree.free()
+	_body.free()
+	_build()
+	if _item:
+		hold(_item)
+
+
+func _build() -> void:
+	_body = model.instantiate()
+	_body.rotation.y = PI  # models face +Z, the game faces -Z
+	add_child(_body)
+	skeleton = _body.find_children("*", "Skeleton3D")[0]
+	player = _body.find_children("*", "AnimationPlayer")[0]
 	for mesh: MeshInstance3D in meshes():
 		for i in mesh.mesh.get_surface_count():
 			var mat := mesh.mesh.surface_get_material(i) as BaseMaterial3D
 			if mat and mat.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
 				mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR  # hair: no sorting faults
 				mat.alpha_scissor_threshold = 0.4
+	pose = HumanPose.new()
+	skeleton.add_child(pose)
 
 	var graph := AnimationNodeBlendTree.new()
-	stand(&"Idle")
-	var run := AnimationNodeAnimation.new()
-	run.animation = run_clip
-	_act.animation = &"Hit"
-	_shot.fadein_time = 0.06
-	_shot.fadeout_time = 0.18
+	_idle = AnimationNodeAnimation.new()
+	_idle.animation = _stand
 	graph.add_node(&"idle", _idle)
-	graph.add_node(&"run", run)
-	graph.add_node(&"run_scale", AnimationNodeTimeScale.new())
-	graph.add_node(&"walk", AnimationNodeBlend2.new())
+	var last := &"idle"
+	for i in gaits.size():
+		var clip := AnimationNodeAnimation.new()
+		clip.animation = gait_clips[i]
+		graph.add_node(StringName("gait%d" % i), clip)
+		graph.add_node(StringName("seek%d" % i), AnimationNodeTimeSeek.new())
+		graph.add_node(StringName("mix%d" % i), AnimationNodeBlend2.new())
+		graph.connect_node(StringName("seek%d" % i), 0, StringName("gait%d" % i))
+		graph.connect_node(StringName("mix%d" % i), 0, last)
+		graph.connect_node(StringName("mix%d" % i), 1, StringName("seek%d" % i))
+		last = StringName("mix%d" % i)
+	_act = AnimationNodeAnimation.new()
+	_act.animation = &"Hit"
+	_shot = AnimationNodeOneShot.new()
+	_shot.fadein_time = 0.0  # HumanPose does it better
+	_shot.fadeout_time = 0.25
 	graph.add_node(&"act", _act)
+	graph.add_node(&"act_seek", AnimationNodeTimeSeek.new())
 	graph.add_node(&"act_scale", AnimationNodeTimeScale.new())
 	graph.add_node(&"shot", _shot)
-	graph.connect_node(&"run_scale", 0, &"run")
-	graph.connect_node(&"walk", 0, &"idle")
-	graph.connect_node(&"walk", 1, &"run_scale")
-	graph.connect_node(&"act_scale", 0, &"act")
-	graph.connect_node(&"shot", 0, &"walk")
+	graph.connect_node(&"act_seek", 0, &"act")
+	graph.connect_node(&"act_scale", 0, &"act_seek")
+	graph.connect_node(&"shot", 0, last)
 	graph.connect_node(&"shot", 1, &"act_scale")
 	graph.connect_node(&"output", 0, &"shot")
+	_tree = AnimationTree.new()
 	_tree.tree_root = graph
 	var path := player.get_node(player.root_node).get_path_to(skeleton)
 	for i in skeleton.get_bone_count():
@@ -62,38 +103,106 @@ func _ready() -> void:
 
 
 func meshes() -> Array:
-	return find_children("*", "MeshInstance3D", true, false)
+	return _body.find_children("*", "MeshInstance3D", true, false)
 
 
-## The item's +Y leaves the fist on the thumb side. Measured from the finger bones, so it fits any body.
-func hold_in_right_hand(item: Node3D) -> void:
-	var hand := BoneAttachment3D.new()
-	skeleton.add_child(hand)
-	hand.bone_name = &"hand_r"
-	item.reparent(hand, false)
-	var index := skeleton.get_bone_rest(skeleton.find_bone("index_01_r")).origin
-	var pinky := skeleton.get_bone_rest(skeleton.find_bone("pinky_01_r")).origin
-	var up := (index - pinky).normalized()
-	var palm := up.cross((index + pinky).normalized()).normalized()
-	item.transform = Transform3D(Basis(up.cross(palm), up, palm), (index + pinky) / 2.0 + palm * 0.03)
+## Puts an item in the right fist. Its +Y leaves on the thumb side, its origin is the middle of the fist.
+func hold(item: Node3D) -> void:
+	if _item and _item != item:
+		_item.get_parent().remove_child(_item)
+	_item = item
+	var hand := skeleton.get_node_or_null(^"Grip") as BoneAttachment3D
+	if hand == null:
+		hand = BoneAttachment3D.new()
+		hand.name = "Grip"
+		skeleton.add_child(hand)
+		hand.bone_name = &"weapon_r"
+	if item.get_parent():
+		item.get_parent().remove_child(item)
+	item.transform = Transform3D.IDENTITY
+	hand.add_child(item)
 
 
 func stand(clip: StringName) -> void:
-	if _idle.animation != clip:
+	if _stand != clip:
+		_stand = clip
 		_idle.animation = clip
+		pose.smooth(0.25)
 
 
-func move(speed: float) -> void:
-	_tree.set("parameters/walk/blend_amount", clampf(speed / (run_speed * 0.5), 0.0, 1.0))
-	_tree.set("parameters/run_scale/scale", maxf(0.5, speed / run_speed))
+## angle: where the feet go, seen from the chest. 0 is forward, PI/2 is left.
+func move(speed: float, angle := 0.0) -> void:
+	_speed = speed
+	_angle = angle
 
 
-## Plays `clip`, squeezed or stretched to last `seconds`.
-func act(clip: StringName, seconds: float, upper_only := false) -> void:
+func _process(delta: float) -> void:
+	if not _tree.active or _tree.process_mode == PROCESS_MODE_DISABLED:
+		return
+	if _hold > 0.0:
+		_hold -= delta
+		if _hold <= 0.0:
+			_tree.set("parameters/act_scale/scale", _rate)
+	if gaits.is_empty():
+		return
+	# Past the side, walk backwards with the legs turned the other way. The gap stops flicker at 90 degrees.
+	if absf(_angle) > PI * 0.58:
+		_backward = true
+	elif absf(_angle) < PI * 0.46:
+		_backward = false
+	var turn := wrapf(_angle + PI, -PI, PI) if _backward else _angle
+	if _speed < 0.3:
+		turn = 0.0
+	pose.legs = lerpf(pose.legs, turn, 1.0 - exp(-12.0 * delta))
+
+	var stride := gaits[0].y
+	var pace := maxf(_speed, gaits[0].x)  # below walking speed the steps get shorter, not slower
+	for i in gaits.size():
+		var from := gaits[i - 1].x if i else 0.0
+		var mix := clampf((_speed - from) / (gaits[i].x - from), 0.0, 1.0)
+		_tree.set("parameters/mix%d/blend_amount" % i, mix)
+		if i:
+			stride = lerpf(stride, gaits[i].y, mix)
+	if _speed > 0.05:
+		_step = fposmod(_step + pace * delta / stride * (-1.0 if _backward else 1.0), 1.0)
+	for i in gaits.size():
+		_tree.set("parameters/seek%d/seek_request" % i, _step * player.get_animation(gait_clips[i]).length)
+
+
+## Plays `clip` from second `from`, squeezed or stretched so that what is left lasts `seconds`.
+func act(clip: StringName, seconds: float, upper_only := false, from := 0.0, blend := 0.1) -> void:
 	_act.animation = clip
 	_shot.filter_enabled = upper_only
-	_tree.set("parameters/act_scale/scale", player.get_animation(clip).length / seconds)
+	_rate = (player.get_animation(clip).length - from) / seconds
+	_hold = 0.0
+	_tree.set("parameters/act_scale/scale", _rate)
+	_tree.set("parameters/act_seek/seek_request", from)
 	_tree.set("parameters/shot/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
+	pose.smooth(blend)
+
+
+## Changes the speed of the running clip.
+func pace(rate: float) -> void:
+	_rate = rate
+	_tree.set("parameters/act_scale/scale", rate)
+
+
+## Lets the legs of the running clip walk, or takes them back.
+func free_legs(on: bool) -> void:
+	if _shot.filter_enabled != on:
+		_shot.filter_enabled = on
+		pose.smooth(0.15)
+
+
+## Ends the clip early.
+func release() -> void:
+	_tree.set("parameters/shot/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FADE_OUT)
+
+
+## A blow that lands stops the arm for a moment.
+func hold_still(seconds: float) -> void:
+	_hold = seconds
+	_tree.set("parameters/act_scale/scale", 0.02)
 
 
 func freeze(on: bool) -> void:
@@ -103,7 +212,10 @@ func freeze(on: bool) -> void:
 func die(seconds: float) -> void:
 	freeze(false)
 	_tree.active = false
-	player.play(&"Death", 0.1, player.get_animation(&"Death").length / seconds)
+	pose.legs = 0.0
+	pose.lean = Vector2.ZERO
+	pose.smooth(0.15)
+	player.play(&"Death", 0.0, player.get_animation(&"Death").length / seconds)
 
 
 func revive() -> void:

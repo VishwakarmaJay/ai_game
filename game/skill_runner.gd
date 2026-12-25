@@ -45,13 +45,14 @@ func cast(slot: int) -> bool:
 	var skill := slots[slot]
 	if skill == null or cooldown_left(slot) > 0.0 or clock < busy_until or not skill.usable(player.cls, player.level):
 		return false
+	player.draw(Skill.FORMS[skill.forms[0]].cls)
 	var stats := skill.stats(player.level)
 	ready_at[slot] = clock + stats.windup + stats.cooldown
 	busy_until = clock + stats.windup + 0.15
 	if stats.windup > 0.0:
 		player.human.act(&"Charge", 2.1, true)
 		Fx.charge(player, skill.essence, stats.windup)
-	_later(stats.windup, _run_step.bind(skill, stats.damage, 0, HERE))
+	_later(stats.windup, _run_step.bind(skill, stats.damage * player.spend_boost(), 0, HERE))
 	return true
 
 
@@ -175,7 +176,11 @@ func _finish(next: Callable, end: Vector3, delay: float) -> void:
 
 func _add_bolt(from: Vector3, dir: Vector3, damage: float, skill: Skill, linger: bool, next: Callable) -> void:
 	var node := Fx.bolt(self, from + Vector3.UP * 1.2 + dir * 0.6, dir, skill.essence if skill else &"")
-	_bolts.append({node = node, pos = from + dir * 0.6, dir = dir, left = 18.0, damage = damage, skill = skill, linger = linger, next = next})
+	# It is seen leaving the weapon and joins the true path within a few metres.
+	var off := player.tip() - (from + Vector3.UP * 1.2 + dir * 0.6) if from.is_equal_approx(player.global_position) else Vector3.ZERO
+	node.global_position += off
+	node.reset_physics_interpolation()
+	_bolts.append({node = node, pos = from + dir * 0.6, dir = dir, left = 18.0, off = off, damage = damage, skill = skill, linger = linger, next = next})
 
 
 func _move_bolts(delta: float) -> void:
@@ -185,7 +190,8 @@ func _move_bolts(delta: float) -> void:
 		var hit := _near_line(b.pos, to, 0.9)
 		b.pos = to
 		b.left -= step
-		b.node.global_position = to + Vector3.UP * 1.2
+		b.off *= exp(-9.0 * delta)
+		b.node.global_position = to + Vector3.UP * 1.2 + b.off
 		if hit.is_empty() and b.left > 0.0:
 			continue
 		_bolts.erase(b)

@@ -4,6 +4,7 @@ extends Node3D
 const HOLLOW := preload("res://hollow.tscn")
 const START := Vector3(0, 0.05, 3.5)
 const FIRE_REACH := 4.0
+const KEYS := "Click: combo   Hold: heavy (sword)   Space: dodge   Shift: sprint   Ctrl: walk   Tab: lock on"
 
 var wave := 0
 var left := 0
@@ -30,7 +31,7 @@ func _process(_delta: float) -> void:
 	elif left > 0:
 		hint = "Wave %d: %d Hollow left" % [wave, left]
 	elif near_fire():
-		hint = "E: craft skills     G: call the Hollow (wave %d)" % (wave + 1)
+		hint = "E: craft skills     G: call the Hollow (wave %d)\n%s" % [wave + 1, KEYS]
 	else:
 		hint = "Go to the fire to craft     G: call the Hollow (wave %d)" % (wave + 1)
 	hud.show_state(player, hint, made.size())

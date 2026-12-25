@@ -52,7 +52,7 @@ Later, only after these five are fun: rogue, summoner, monk, bard, necromancer.
 |---|---|---|---|---|
 | Skill crafting | designed | MVP | Form + essence + twist + drawback, under a power budget; the player names it | [design](features/skill-crafting/design.md) |
 | Dual class | designed | MVP | Second oath at level 50; joins two forms into one move | [design](features/dual-class/design.md) |
-| Third-person combat | idea | MVP | Move, dodge, lock on, basic attack | — |
+| Third-person combat | designed | MVP | Move, dodge, lock on, one combo per class | [design](features/combat/design.md) |
 | Avatar creator | idea | MVP | Simple in phase 1: name, ready-made faces, hair and colours of the player and, secretly, of the twin | — |
 | Echoes | idea | later | Four memories at first: return each one, or use it for a rare twist | — |
 | Story and dialogue | idea | later | Three acts, one companion voice | — |
