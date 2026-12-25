@@ -1,0 +1,84 @@
+# Twicesworn — Game Design Document
+
+**Version:** 0.2 (proposal) · **Updated:** 2026-12-25 · [Story](STORY.md) · [Features](#feature-index) · [Decisions](#decisions) · [Change log](#change-log)
+
+## Summary
+You wake in a funeral boat with no memory and a voice in your head. You swear the oath of a class, then do what no other fighter can do: make your own skills, name them, and fight with them. At level 50 you swear a second oath, which the world says is impossible, and learn whose voice it is.
+
+| | |
+|---|---|
+| Core fantasy | "I invented that move." |
+| Hook | It is like a class-based action RPG, **and also** every skill is one you built, and the second class you choose rewrites who your companion was |
+| Genre and camera | Action RPG, third person, behind the shoulder [ASSUMPTION] |
+| Players | Single player first [ASSUMPTION] |
+| Platforms and input | Windows PC; gamepad, keyboard and mouse [ASSUMPTION] |
+| Look | Stylised, painterly, medium-poly: dark sea and stone, bright skills [ASSUMPTION] |
+| Length | About 15 hours to the level cap in the full game [ASSUMPTION] |
+| Engine | Godot 4.8, Forward+ |
+| Title | Working title; not checked for trademarks or existing games |
+
+## Pillars
+1. **You are the maker.** Powerful skills are built, never found whole. If a designer wants to hand out a finished skill as loot, the answer is no: hand out a part.
+2. **Every power has a price.** No part is free, and the story follows the same rule. If a skill is best in every situation, it is broken.
+3. **Two make one.** Dual class creates joined moves, not a second toolbar. If a feature works the same with one class, it does not belong at level 50.
+4. **Readable at a glance.** The player must see what a crafted skill does from its shape and colour. We cut parts that cannot be read in motion.
+
+**Not this game:** an online world, a loot treadmill, a hundred classes, or random skill drops.
+
+## Core loop
+```
+fight the Hollow → win essences and learn twists → make or change a skill → try it at once → reach a harder place
+```
+- **Seconds:** four crafted skills, a basic attack, a dodge.
+- **Minutes:** a fight teaches a weakness; the camp fire is where you rebuild for it.
+- **Hours:** new forms, an Echo with a hard choice, the next level band.
+
+## Classes
+Five at launch. Each brings a weapon, a passive and three forms; [skill crafting](features/skill-crafting/design.md) owns the forms.
+
+| Class | Plays like | Passive |
+|---|---|---|
+| Swordsman | Fast, close, combos | Third hit in a row refunds a little cooldown |
+| Knight | Slow, tough, controls space | A blocked hit strengthens the next skill |
+| Mage | Distance and area, fragile | Standing still briefly charges the next skill |
+| Priest | Heals self, punishes over time | Damage dealt inside a ward heals |
+| Archer | Precise, mobile, traps | Bonus for hitting from far away |
+
+Later, only after these five are fun: rogue, summoner, monk, bard, necromancer.
+
+## Feature index
+
+| Feature | Status | Scope | Summary | Docs |
+|---|---|---|---|---|
+| Skill crafting | designed | MVP | Form + essence + twist + drawback, under a power budget; the player names it | [design](features/skill-crafting/design.md) |
+| Dual class | designed | MVP | Second oath at level 50; joins two forms into one move | [design](features/dual-class/design.md) |
+| Third-person combat | idea | MVP | Move, dodge, lock on, basic attack | — |
+| Avatar creator | idea | later | Body, face, hair, voice of the player and, secretly, of the twin | — |
+| Echoes | idea | later | Twelve memories: return each one, or use it for a rare twist | — |
+| Story and dialogue | idea | later | Three acts, one companion voice | — |
+
+## Milestones
+1. **M1, grey-box crafting toy:** one arena, one enemy, Swordsman and Mage, 3 essences, 3 twists. Done when a tester makes three different skills without help and wants to make a fourth.
+2. **M2, second oath toy:** the same arena with both classes joined. Done when a joined move wins a fight in a way one class cannot.
+3. **M3, vertical slice, 20 to 30 minutes:** the boat, the camp, one region, one Echo, one boss, and a compressed version of the second oath.
+4. **Decide:** full game, smaller game, or stop.
+
+## Decisions
+
+| ID | Date | Decision | Alternatives considered | Why | Affects |
+|---|---|---|---|---|---|
+| D-001 | 2026-12-25 | Players craft skills, choose a class, and gain a second class at level 50 | — | The user's idea | everything |
+| D-002 | 2026-12-25 | Proposed: single player first | co-op; online world | Networking and servers multiply the work, and freely built skills are hard to balance between players | scope |
+| D-003 | 2026-12-25 | Proposed: five classes at launch | "many more" at once | Five classes already give ten pairs to animate and balance | scope |
+
+## Open questions
+- **To confirm:** every [ASSUMPTION] in this folder.
+- **Risk, fun:** is building a skill fun, or homework? M1 answers it.
+- **Risk, wait:** level 50 arrives after about 10 hours. "Slips" let players taste other classes much earlier; watch whether that is enough.
+- **Risk, scope:** 15 hours with five classes is a very large project for one person. Only M1 to M3 are planned.
+- **Risk, animation:** fifteen forms need good animation, the weakest part of the current pipeline.
+
+## Change log
+**0.2 (2026-12-25):** story rules repaired after review; crafting "price" renamed "drawback".
+
+**0.1 (2026-12-25):** first proposal, with [story](STORY.md), [skill crafting](features/skill-crafting/design.md) and [dual class](features/dual-class/design.md).

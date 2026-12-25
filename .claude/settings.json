@@ -1,0 +1,7 @@
+{
+  "env": {
+    "PYTHONUTF8": "1",
+    "BLENDER_EXE": "C:/Program Files/Blender Foundation/Blender 5.3/blender.exe",
+    "GODOT": "C:/Users/black/game-development-ai/tools/godot/Godot_v4.8-stable_win64_console.exe"
+  }
+}

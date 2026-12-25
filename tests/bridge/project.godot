@@ -1,0 +1,14 @@
+config_version=5
+
+[application]
+
+config/name="Bridge test"
+config/features=PackedStringArray("4.8", "Forward Plus")
+
+[filesystem]
+
+import/blender/enabled=false
+
+[rendering]
+
+rendering_device/driver.windows="vulkan"
