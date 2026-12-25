@@ -156,6 +156,59 @@ static func impact(parent: Node, at: Vector3, essence: StringName) -> void:
 		light(parent, at, essence, 2.5, 0.18)
 
 
+## Two or three elements meet. `thin` = the caster stands close, so nothing may hide them.
+static func react(parent: Node, id: StringName, at: Vector3, reach: float, thin: bool) -> void:
+	var chest := at + Vector3.UP
+	match id:
+		&"overload":
+			blast(parent, at, reach, FIRE, thin)
+			_strikes(parent, at, reach * 0.8, 3)
+			light(parent, chest, STORM, 6.0, 0.35, 12.0)
+		&"steam":
+			for i in 6:
+				var a := i * TAU / 6.0
+				spray(parent, at + Vector3(cos(a) * reach * 0.5, 0.5, sin(a) * reach * 0.5), &"", &"mist", 12, 1.7)
+			spray(parent, chest, &"", &"mist", 16, 2.0)
+			spray(parent, chest, FIRE, &"spark", 20, 1.2)
+			light(parent, chest, FIRE, 4.0, 0.3)
+		&"shatter":
+			spray(parent, chest, FROST, &"spark", 46, 1.7)
+			spray(parent, chest, FROST, &"mist", 10, 1.3)
+			for i in 6:
+				var a := i * TAU / 6.0
+				lightning(parent, chest, at + Vector3(cos(a), 0.05, sin(a)) * reach, 0.04)
+			_fade(ground(parent, at, at, reach, FROST), 1.0)
+			light(parent, chest, FROST, 6.0, 0.35, 10.0)
+		&"blaze":
+			for i in 5:
+				spray(parent, at + Vector3.UP * (0.3 + i * 0.5), FIRE, &"flame", 9, 1.5 - i * 0.15)
+			_fade(ground(parent, at, at, reach, FIRE), 1.0)
+			light(parent, chest, FIRE, 6.0, 0.5, 10.0)
+		&"deep_freeze":
+			spray(parent, chest, FROST, &"mist", 18, 1.6)
+			_fade(ground(parent, at, at, 1.8, FROST), 2.0)
+			light(parent, chest, FROST, 5.0, 0.5)
+		&"thunder":
+			lightning(parent, at + Vector3(0.6, 11, 0.4), at, 0.2)
+			_fade(ground(parent, at, at, 1.6, STORM), 0.8)
+			spray(parent, at + Vector3.UP * 0.2, STORM, &"spark", 30, 1.4)
+			light(parent, chest, STORM, 8.0, 0.35, 14.0)
+		&"cataclysm":
+			blast(parent, at, reach, FIRE, thin)
+			for i in 9:
+				var a := i * TAU / 9.0
+				ice(parent, at + Vector3(cos(a), 0, sin(a)) * reach * 0.85, 1.2, 0.9, 0.05)
+			_strikes(parent, at, reach, 6)
+			light(parent, chest, &"", 9.0, 0.5, 18.0)
+
+
+static func _strikes(parent: Node, at: Vector3, reach: float, count: int) -> void:
+	for i in count:
+		var a := i * TAU / count + _rng.randf()
+		var foot := at + Vector3(cos(a), 0, sin(a)) * reach
+		lightning(parent, foot + Vector3(_rng.randf_range(-1, 1), 9, _rng.randf_range(-1, 1)), foot, 0.07)
+
+
 ## Power gathers around the caster during a wind-up.
 static func charge(caster: Node3D, essence: StringName, time: float) -> void:
 	var node := emitter(caster, essence, &"gather", 1.3)
@@ -495,6 +548,8 @@ static func _once(key: Array, make: Callable) -> Resource:
 
 ## Shows every effect once, under the ground, so the graphics card prepares them before the first fight.
 static func warm_up(parent: Node, at: Vector3) -> void:
+	for id: StringName in Reaction.LIST:
+		react(parent, id, at, 1.0, false)
 	for essence: StringName in LOOKS:
 		arc(parent, looking(at, Vector3.FORWARD), 2.0, 90.0, essence)
 		dash(parent, at, at + Vector3.FORWARD * 2.0, essence)
@@ -514,18 +569,28 @@ static func forget() -> void:
 
 
 static func number(parent: Node, at: Vector3, amount: float, colour: Color) -> void:
+	_float(parent, at + Vector3(randf_range(-0.4, 0.4), 0, 0), str(maxi(1, roundi(amount))), colour.lightened(0.4), 64, 0.6)
+
+
+## The name of a reaction, larger and longer than a number.
+static func word(parent: Node, at: Vector3, text: String, colour: Color) -> void:
+	_float(parent, at, text, colour, 92, 1.2)
+
+
+static func _float(parent: Node, at: Vector3, text: String, colour: Color, size: int, life: float) -> void:
 	var label := Label3D.new()
-	label.text = str(maxi(1, roundi(amount)))
-	label.modulate = colour.lightened(0.4)
+	label.text = text
+	label.modulate = colour
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	label.no_depth_test = true
-	label.font_size = 64
-	label.outline_size = 16
+	label.font_size = size
+	label.outline_size = size / 4
 	label.pixel_size = 0.008
 	label.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	parent.add_child(label)
-	label.global_position = at + Vector3(randf_range(-0.4, 0.4), 0, 0)
+	label.global_position = at
 	var tween := label.create_tween()
-	tween.tween_property(label, "position:y", label.position.y + 1.0, 0.6)
-	tween.parallel().tween_property(label, "modulate:a", 0.0, 0.6).set_ease(Tween.EASE_IN)
+	tween.tween_property(label, "position:y", label.position.y + 1.0, life)
+	tween.parallel().tween_property(label, "modulate:a", 0.0, life).set_ease(Tween.EASE_IN)
+	tween.parallel().tween_property(label, "outline_modulate:a", 0.0, life).set_ease(Tween.EASE_IN)
 	tween.tween_callback(label.queue_free)

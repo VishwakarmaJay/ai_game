@@ -8,7 +8,7 @@ var player: Player
 
 
 func _initialize() -> void:
-	for t: String in ["test_maths", "test_every_recipe_hits", "test_joined", "test_essences", "test_player", "test_enemy_and_waves", "test_human", "test_shore", "test_effects_clean_up", "test_craft_screen", "test_layout"]:
+	for t: String in ["test_maths", "test_every_recipe_hits", "test_joined", "test_essences", "test_reactions", "test_player", "test_enemy_and_waves", "test_human", "test_shore", "test_effects_clean_up", "test_craft_screen", "test_layout"]:
 		seed(7)
 		main = load("res://main.tscn").instantiate()
 		root.add_child(main)
@@ -140,14 +140,83 @@ func test_essences() -> bool:
 	await ticks(150)
 	ok(a.combo > 38.0 and a.burn > 0.0, "fire keeps burning (%s)" % a.combo)
 	b.take_hit(5.0, &"frost", false, Vector3.ZERO)
-	ok(b.slow > 0.0 and b.frozen == 0.0, "first frost hit slows")
-	b.take_hit(5.0, &"frost", true, Vector3.ZERO)
-	ok(b.frozen == 0.0, "an area tick never freezes")
-	b.take_hit(5.0, &"frost", false, Vector3.ZERO)
-	ok(b.frozen > 0.0, "second frost hit freezes")
+	ok(b.frozen > 0.0, "a frost hit freezes")
+	var c := post(Vector3(9, 0.05, 0))
+	c.take_hit(5.0, &"frost", true, Vector3.ZERO)
+	ok(c.frozen == 0.0 and c.slow > 0.0, "an area tick slows but never freezes")
 	await ticks(80)
 	b.take_hit(5.0, &"frost", false, Vector3.ZERO)
 	ok(b.frozen == 0.0, "it cannot be frozen again at once")
+	return true
+
+
+func strike(target: Hollow, essence: StringName) -> float:
+	var before := target.combo
+	player.skills._hit([target], 10.0, Skill.make([&"slash"], essence))
+	return target.combo - before
+
+
+## Every order of two and of three elements.
+func test_reactions() -> bool:
+	player.level = 50
+	main.get_node("Dummy").free()
+	player.revive(Vector3(0, 0.05, 14))
+	var power: float = Skill.make([&"slash"], &"fire").stats(50).damage
+	for a: StringName in Skill.ESSENCES:
+		for b: StringName in Skill.ESSENCES:
+			var id := Reaction.of([a, b])
+			var r: Dictionary = Reaction.LIST[id]
+			var t := post(Vector3(0, 0.05, 0))
+			var near := post(Vector3(2, 0.05, 0))
+			strike(t, a)
+			near._clear_marks()
+			ok(t.marks() == [a], "%s leaves its mark" % a)
+			await ticks(66)
+			var other := near.combo
+			var dealt := strike(t, b)
+			ok(dealt >= 10.0 + power * r.bonus - 0.1, "%s + %s = %s hits harder (%s)" % [a, b, id, dealt])
+			if a != b:
+				ok(t.marks().is_empty(), "%s uses both elements up" % id)
+				ok(near.combo - other >= power * r.splash - 0.1, "%s reaches its neighbour" % id)
+			match id:
+				&"steam":
+					ok(t.stunned > 1.0 and near.stunned > 1.0, "steam stuns both")
+				&"shatter":
+					ok(is_equal_approx(strike(t, a), 13.0), "a shattered target takes 30% more")
+				&"blaze":
+					ok(near.burn > 0.0 and t._burn_rate > power * 0.2, "blaze spreads and is hotter")
+				&"deep_freeze":
+					ok(t.frozen > 1.5, "deep freeze lasts longer")
+				&"thunder":
+					ok(t.stunned > 0.0, "thunder stuns")
+			for c: StringName in Skill.ESSENCES:
+				if a != b and c != a and c != b:
+					var last := post(Vector3(20, 0.05, 0))
+					strike(last, a)
+					strike(last, b)
+					ok(strike(last, c) >= 10.0 + power * 1.5 - 0.1, "%s + %s + %s = cataclysm" % [a, b, c])
+					last.free()
+			t.free()
+			near.free()
+	# One cast must never react with itself, whatever its form and twist.
+	await ticks(90)  # the names of the reactions above fade first
+	for form: StringName in Skill.FORMS:
+		for twist: StringName in [&"repeat", &"linger", &"split"]:
+			for e: StringName in Skill.ESSENCES:
+				var t := post(Vector3(0, 0.05, -2.2))
+				player.revive(Vector3(0, 0.05, 0))
+				player.skills.clear()
+				player.skills.ready_at[0] = 0.0
+				player.skills.slots[0] = Skill.make([form], e, twist)
+				player.skills.cast(0)
+				var words := 0
+				for i in 240:
+					await physics_frame
+					words += player.skills.find_children("*", "Label3D", false, false).size()
+					if i > 60 and player.skills._queue.is_empty() and player.skills._areas.is_empty() and player.skills._bolts.is_empty():
+						break
+				ok(words == 0, "%s %s %s does not react with itself" % [form, e, twist])
+				t.free()
 	return true
 
 

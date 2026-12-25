@@ -20,8 +20,8 @@ const FORMS := {
 }
 const ESSENCES := {
 	&"fire": {name = "Fire", cost = 5, colour = Color(1.0, 0.42, 0.1), text = "burns for 3 seconds"},
-	&"frost": {name = "Frost", cost = 5, colour = Color(0.35, 0.8, 1.0), text = "slows, and freezes on a second hit"},
-	&"storm": {name = "Storm", cost = 5, colour = Color(0.75, 0.5, 1.0), text = "jumps to a second enemy"},
+	&"frost": {name = "Frost", cost = 5, colour = Color(0.35, 0.8, 1.0), text = "freezes, then slows"},
+	&"storm": {name = "Storm", cost = 5, colour = Color(0.75, 0.5, 1.0), text = "jumps to a second enemy and charges both"},
 }
 const TWISTS := {
 	&"": {name = "None", cost = 0, text = ""},

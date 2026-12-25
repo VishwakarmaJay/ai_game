@@ -146,6 +146,7 @@ func _refresh() -> void:
 		text += "     Damage: %d     Cooldown: %.1f s     A plain attack: %d" % [roundi(s.damage), s.cooldown, roundi(player.basic_damage())]
 	else:
 		text += "\n[color=#ff8080]%s[/color]" % s.error
+	text += "\n[color=#9fb4cc]%s[/color]" % Reaction.hints(draft.essence)
 	_preview.text = text
 	if _auto_name:
 		_name.text = ""

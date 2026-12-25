@@ -222,14 +222,49 @@ func _hit(targets: Array, damage: float, skill: Skill, light := false) -> void:
 	for t: Hollow in targets:
 		if not light:
 			Fx.impact(self, t.global_position + Vector3.UP * 1.1, skill.essence if skill else &"")
-		t.take_hit(damage, skill.essence if skill else &"", light, player.global_position)
+		var reaction := t.react(skill.essence) if skill and not light else &""
+		var used: bool = reaction != &"" and Reaction.LIST[reaction].parts[0] != Reaction.LIST[reaction].parts[1]
+		t.take_hit(damage, skill.essence if skill else &"", light, player.global_position, not used)
+		if reaction:
+			_react(t, reaction, skill)
 		if skill == null or skill.essence != &"storm" or light:
 			continue
 		var others := _near_line(t.global_position, t.global_position, 6.0).filter(func(o: Hollow) -> bool: return o != t)
 		if not others.is_empty():
 			var o: Hollow = others[0]
 			Fx.lightning(self, t.global_position + Vector3.UP, o.global_position + Vector3.UP)
-			o.take_hit(damage * 0.5, &"", true, t.global_position)
+			o.take_hit(damage * 0.5, &"storm", true, t.global_position)
+
+
+## The extra effect of two or three elements meeting. Its damage has no element, so it cannot chain.
+func _react(t: Hollow, id: StringName, skill: Skill) -> void:
+	var r: Dictionary = Reaction.LIST[id]
+	var power: float = skill.stats(player.level).damage
+	var at := t.global_position
+	Fx.react(self, id, at, r.reach, at.distance_to(player.global_position) < 2.5)
+	Fx.word(self, at + Vector3.UP * 3.7, r.name, Fx.LOOKS[skill.essence][1].lightened(0.3))
+	player.kick(0.8 if id == &"cataclysm" else 0.4)
+	if r.bonus > 0.0:
+		t.take_hit(power * r.bonus, &"", true, player.global_position)
+	if r.has("stun"):
+		t.stun(r.stun)
+	if r.has("freeze"):
+		t.freeze(r.freeze)
+	if r.has("burn"):
+		t.ignite(power * r.burn / 3.0)
+	if r.has("brittle"):
+		t.brittle = r.brittle
+	if r.reach <= 0.0:
+		return
+	for o: Hollow in _near_line(at, at, r.reach):
+		if o == t:
+			continue
+		if r.splash > 0.0:
+			o.take_hit(power * r.splash, &"", true, at)
+		if r.has("stun"):
+			o.stun(r.stun)
+		if r.has("burn"):
+			o.ignite(power * r.burn * 0.5 / 3.0)
 
 
 func _in_cone(from: Vector3, dir: Vector3, reach: float, degrees: float) -> Array:
