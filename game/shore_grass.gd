@@ -26,6 +26,7 @@ func _ready() -> void:
 		spots.append(at)
 		for i in 3:  # grass grows in clumps
 			spots.append(at.translated(Vector3(rng.randf_range(-0.5, 0.5), 0, rng.randf_range(-0.5, 0.5))))
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF  # grass never moves; set before the mesh
 	multimesh = MultiMesh.new()
 	multimesh.transform_format = MultiMesh.TRANSFORM_3D
 	multimesh.mesh = tuft
