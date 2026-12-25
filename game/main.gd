@@ -1,5 +1,6 @@
 extends Node3D
-## Phase 0 arena: craft at the fire, call a wave, fight, change your skills, go again.
+## The camp fire: craft, call a wave, fight, change your skills, go again.
+## After chapter 1 it is the player of the story who sits here; otherwise it is the training shore.
 
 const HOLLOW := preload("res://hollow.tscn")
 const START := Vector3(0, 0.05, 3.5)
@@ -17,6 +18,13 @@ var made := {}  ## different recipes tried, for the playtest question
 
 func _ready() -> void:
 	player.died.connect(_on_died)
+	if SaveGame.now:
+		player.avatar = SaveGame.now.avatar
+		player.cls = SaveGame.now.cls
+		player.level = SaveGame.now.level()
+		player.skills.slots = SaveGame.now.slots  # the same list, so a new skill is in the save too
+		player.show_avatar()
+		craft.for_story()
 	Fx.warm_up(player.skills, START + Vector3(0, -4, -6))
 	craft.player = player
 	craft.crafted.connect(_on_crafted)
@@ -45,13 +53,14 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("call_wave") and left == 0 and player.health > 0.0:
 		start_wave()
 	elif event.is_action_pressed("ui_cancel"):
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		add_child(PauseMenu.new())
 	elif event is InputEventMouseButton and event.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
 func _exit_tree() -> void:
 	Fx.forget()
+	Room.forget()
 
 
 func near_fire() -> bool:
@@ -87,4 +96,6 @@ func _on_died() -> void:
 
 
 func _on_crafted(skill: Skill) -> void:
+	if SaveGame.now:
+		SaveGame.now.store()
 	made["%s/%s/%s/%s" % [skill.forms, skill.essence, skill.twist, skill.drawback]] = true

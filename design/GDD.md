@@ -53,12 +53,12 @@ Later, only after these five are fun: rogue, summoner, monk, bard, necromancer.
 | Skill crafting | designed | MVP | Form + essence + twist + drawback, under a power budget; the player names it | [design](features/skill-crafting/design.md) |
 | Dual class | designed | MVP | Second oath at level 50; joins two forms into one move | [design](features/dual-class/design.md) |
 | Third-person combat | designed | MVP | Move, dodge, lock on, one combo per class | [design](features/combat/design.md) |
-| Avatar creator | idea | MVP | Simple in phase 1: name, ready-made faces, hair and colours of the player and, secretly, of the twin | — |
+| Avatar creator | idea | MVP | Built simply in phase 1: two bodies, name, ready-made faces, hair and colours of the player and, secretly, of the twin | — |
 | Echoes | idea | later | Four memories at first: return each one, or use it for a rare twist | — |
-| Story and dialogue | idea | later | Three acts, one companion voice | — |
+| Story and dialogue | idea | MVP | Three acts, one companion voice. Chapter 1 is built from its script | — |
 
 ## Milestones
-Built in eight small phases, each playable and each with a test: see [Phases and scenes](PHASES.md). Next: **phase 0, the arena**.
+Built in eight small phases, each playable and each with a test: see [Phases and scenes](PHASES.md). Built: phases 0 and 1, both waiting for playtests. Next: **phase 2, The Street**.
 
 ## Decisions
 

@@ -25,6 +25,8 @@ var stunned := 0.0
 var brittle := 0.0
 var combo := 0.0  ## damage since the last pause; shown over the dummy
 
+var only_by: StringName = &""  ## if set, it can fall only to this element; the first hit of it is enough
+
 var _burn_rate := 0.0
 var _no_freeze := 0.0
 var _no_deep := 0.0
@@ -150,6 +152,9 @@ func stun(time: float) -> void:
 func take_hit(damage: float, essence: StringName, light: bool, from: Vector3, status := true) -> void:
 	if not alive():
 		return
+	if only_by and essence == only_by:
+		only_by = &""
+		health = 1.0
 	_lose(damage, Skill.ESSENCES[essence].colour if essence else Color.WHITE)
 	_flash = 0.12
 	if not light and _windup <= 0.0:
@@ -179,7 +184,7 @@ func _lose(damage: float, colour: Color, show_number := true) -> void:
 	_combo_left = 2.5
 	if dummy:
 		return
-	health -= damage
+	health = maxf(health - damage, 1.0) if only_by else health - damage
 	if health <= 0.0:
 		remove_from_group(&"hollow")
 		collision_layer = 0

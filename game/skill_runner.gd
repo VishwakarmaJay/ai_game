@@ -15,7 +15,10 @@ const DASH_LENGTH := 6.0
 const DASH_TIME := 0.2
 const HERE := Vector3.INF  ## "start at the caster"
 
+signal used(slot: int)
+
 var player: Player
+var gutters := false  ## the skill flickers and fails, as the Canon does in the story
 var slots: Array[Skill] = [null, null, null, null]
 var ready_at: Array[float] = [0.0, 0.0, 0.0, 0.0]
 var clock := 0.0
@@ -52,6 +55,12 @@ func cast(slot: int) -> bool:
 	if stats.windup > 0.0:
 		player.human.act(&"Charge", 2.1, true)
 		Fx.charge(player, skill.essence, stats.windup)
+	used.emit(slot)
+	if gutters:
+		player.animate(skill.forms[0])
+		Fx.spray(self, player.tip(), skill.essence, &"spark", 4, 0.25)
+		Fx.spray(self, player.tip(), &"", &"mist", 4, 0.3)
+		return true
 	_later(stats.windup, _run_step.bind(skill, stats.damage * player.spend_boost(), 0, HERE))
 	return true
 

@@ -13,6 +13,7 @@
 [ext_resource type="PackedScene" path="res://assets/shore/ship.glb" id="ship"]
 [ext_resource type="PackedScene" path="res://assets/shore/rowboat.glb" id="rowboat"]
 [ext_resource type="PackedScene" path="res://assets/shore/ground.glb" id="ground"]
+[ext_resource type="PackedScene" path="res://assets/chapter1/house_front.glb" id="house_front"]
 [ext_resource type="Texture2D" path="res://assets/shore/shingle_colour.jpg" id="shingle_colour"]
 [ext_resource type="Texture2D" path="res://assets/shore/shingle_normal.jpg" id="shingle_normal"]
 [ext_resource type="Texture2D" path="res://assets/shore/shingle_arm.jpg" id="shingle_arm"]
@@ -107,6 +108,12 @@ size = Vector3(2.6, 1.2, 1.4)
 
 [sub_resource type="BoxShape3D" id="rock_shape"]
 size = Vector3(2, 2.4, 2.2)
+
+[sub_resource type="BoxShape3D" id="floor_shape"]
+size = Vector3(40, 1, 40)
+
+[sub_resource type="BoxShape3D" id="wall_shape"]
+size = Vector3(40, 4, 1)
 
 [node name="Shore" type="Node3D"]
 script = ExtResource("shore_script")
@@ -209,6 +216,39 @@ transform = Transform3D(-1, 0, 1.225e-16, 0, 1, -0, -1.225e-16, 0, -1, 9, -1.35,
 
 [node name="Ship" parent="." instance=ExtResource("ship")]
 transform = Transform3D(0.9063, 0, 0.4226, 0, 1, -0, -0.4226, 0, 0.9063, -24, -3.5, -62)
+
+[node name="Floor" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="Floor"]
+shape = SubResource("floor_shape")
+
+[node name="Walls" type="StaticBody3D" parent="."]
+
+[node name="N" type="CollisionShape3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -17.5)
+shape = SubResource("wall_shape")
+
+[node name="S" type="CollisionShape3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 20)
+shape = SubResource("wall_shape")
+
+[node name="E" type="CollisionShape3D" parent="Walls"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 20, 2, 0)
+shape = SubResource("wall_shape")
+
+[node name="W" type="CollisionShape3D" parent="Walls"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -20, 2, 0)
+shape = SubResource("wall_shape")
+
+[node name="HouseFront" parent="." instance=ExtResource("house_front")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -6, 0, 17.2)
+
+[node name="HouseLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.6, 1.4, 14.6)
+light_color = Color(1, 0.6, 0.28, 1)
+light_energy = 1.4
+omni_range = 6.0
 
 [node name="Rowboat" parent="." instance=ExtResource("rowboat")]
 transform = Transform3D(0.9023, 0.1429, 0.4067, -0.1564, 0.9877, -0, -0.4017, -0.06363, 0.9135, -9, -0.08, -15.2)

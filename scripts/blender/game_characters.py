@@ -1,12 +1,23 @@
-"""Build the player and the Hollow for the game: MPFB body, CC0 clothes recoloured as wool and leather, retargeted clips.
-blender -b --factory-startup --python-exit-code 1 -P game_characters.py -- UAL1.glb UAL2.glb out_dir
+"""Build the people of the game: MPFB body, CC0 clothes recoloured as wool and leather, retargeted clips.
+blender -b --factory-startup --python-exit-code 1 -P game_characters.py -- UAL1.glb UAL2.glb out_dir [man|woman|oda|scribe]
+man: player.glb, mage.glb, hollow.glb. woman: player_f.glb, mage_f.glb. oda, scribe: one file each.
+The player files hold three faces (shape keys Face1 and Face2, skins in out_dir/skins) and four hairstyles (SK_Hair0 to 3), chosen in game/avatar.gd.
 Needs MPFB with the MakeHuman system assets. The clips come from Quaternius' Universal Animation Library 1 and 2 (CC0).
 The source and MPFB's game_engine skeleton share bone names, so rotations and the hip movement are both copied."""
 import bpy, sys, os, math, types, addon_utils
 import numpy as np
 from mathutils.bvhtree import BVHTree
 from mathutils import Vector, Matrix, Quaternion, kdtree
-ual1, ual2, out = map(os.path.abspath, sys.argv[sys.argv.index("--") + 1:])
+args = sys.argv[sys.argv.index("--") + 1:]
+ual1, ual2, out = map(os.path.abspath, args[:3]); WHO = args[3] if len(args) > 3 else "man"
+RACES = [dict(asian=.33, caucasian=.33, african=.33), dict(asian=0, caucasian=1, african=0), dict(asian=0, caucasian=0, african=1)]
+HAIRS = ["short02", "long01", "ponytail01", "afro01"]
+# body shape, one skin per face, hair
+CAST = {"man": (dict(height=.62, gender=.85, age=.45, muscle=.65, weight=.45), ["young_asian_male/young_lightskinned_male_diffuse3", "young_caucasian_male/young_lightskinned_male_diffuse", "young_african_male/young_darkskinned_male_diffuse"], HAIRS),
+        "woman": (dict(height=.66, gender=.08, age=.45, muscle=.6, weight=.45), ["young_asian_female/young_lightskinned_female_diffuse3", "young_caucasian_female/young_lightskinned_female_diffuse", "young_african_female/young_darkskinned_female_diffuse"], HAIRS),
+        "oda": (dict(height=.55, gender=.05, age=.86, muscle=.6, weight=.68), ["old_caucasian_female/old_lightskinned_female_diffuse"], ["ponytail01"]),
+        "scribe": (dict(height=.6, gender=.95, age=.84, muscle=.35, weight=.35), ["old_caucasian_male/old_lightskinned_male_diffuse"], ["short04"])}
+SHAPE, SKINS, HAIR = CAST[WHO]
 # new name: (library, source clip, mirrored). "-loop" makes Godot repeat it. The spells were made for the left hand; ours holds the wand in the right.
 PLAYER = {"Idle-loop": (1, "Idle_Loop"), "SwordIdle-loop": (1, "Sword_Idle"), "WandIdle-loop": (1, "Idle_Torch_Loop", True),
           "Walk-loop": (1, "Walk_Loop"), "Jog-loop": (1, "Jog_Fwd_Loop"), "Run-loop": (1, "Sprint_Loop"),
@@ -15,6 +26,11 @@ PLAYER = {"Idle-loop": (1, "Idle_Loop"), "SwordIdle-loop": (1, "Sword_Idle"), "W
           "SwordC": (2, "Sword_Regular_C"), "SwordCombo": (2, "Sword_Regular_Combo"), "SwordHeavy": (2, "Sword_Heavy_Combo"), "SwordChop": (1, "Sword_Attack"),
           "SwordDash": (2, "Sword_Dash"), "Shoot": (1, "Spell_Simple_Shoot", True), "SpellEnter": (1, "Spell_Simple_Enter", True), "SpellExit": (1, "Spell_Simple_Exit", True),
           "Charge-loop": (1, "Spell_Simple_Idle_Loop", True), "Throw": (2, "OverhandThrow"), "Jab": (1, "Punch_Jab"), "Cross": (1, "Punch_Cross"), "Hook": (2, "Melee_Hook")}
+# without a weapon the hand is open; these keep it so
+STORY = {"LieUp": (2, "LayToIdle"), "SitDown": (1, "Sitting_Enter"), "Sit-loop": (1, "Sitting_Idle_Loop"), "StandUp": (1, "Sitting_Exit"),
+         "Talk-loop": (1, "Idle_Talking_Loop"), "Take": (1, "Interact"), "Eat": (2, "Consume")}
+PEOPLE = {"Idle-loop": (1, "Idle_Loop"), "Walk-loop": (1, "Walk_Loop"), "Jog-loop": (1, "Jog_Fwd_Loop"), "Fold-loop": (2, "Idle_FoldArms_Loop"), "Sit-loop": (1, "Sitting_Idle_Loop"),
+          "Talk-loop": (1, "Idle_Talking_Loop"), "Take": (1, "Interact"), "Kneel": (1, "Fixing_Kneeling"), "Yes": (2, "Yes")}
 CYCLES = ("Walk-loop", "Jog-loop", "Run-loop")  # these start at the same foot, so the game can blend them step for step
 HOLLOW = {"Idle-loop": (2, "Zombie_Idle_Loop"), "Walk-loop": (1, "Jog_Fwd_Loop"), "Scratch": (2, "Zombie_Scratch"),
           "Hit": (1, "Hit_Chest"), "Death": (1, "Death01")}
@@ -47,25 +63,36 @@ def dress(ob, *mats):
     for m in mats: ob.data.materials.append(m)
 
 # --- body and clothes
-macro = TargetService.get_default_macro_info_dict()
-macro.update(height=.62, gender=.85, age=.45, muscle=.65, weight=.45)
-body = HumanService.create_human(macro_detail_dict=macro)
-rig = HumanService.add_builtin_rig(body, "game_engine")
-TargetService.bake_targets(body)
-def wear(path, kind): return HumanService.add_mhclo_asset(os.path.join(DATA, path), body, asset_type=kind, subdiv_levels=0, material_type="NONE")
-suit = wear("clothes/male_casualsuit02/male_casualsuit02.mhclo", "Clothes"); shoes = wear("clothes/shoes01/shoes01.mhclo", "Clothes")
-hair = wear("hair/short02/short02.mhclo", "Hair"); eyes = wear("eyes/low-poly/low-poly.mhclo", "Eyes"); brows = wear("eyebrows/eyebrow001/eyebrow001.mhclo", "Eyebrows")
-ExportService.bake_modifiers_remove_helpers(body, bake_masks=True, remove_helpers=True)
-bpy.context.view_layer.update()
+def person(race):
+    macro = TargetService.get_default_macro_info_dict(); macro.update(SHAPE, race=race)
+    b = HumanService.create_human(macro_detail_dict=macro); r = HumanService.add_builtin_rig(b, "game_engine"); TargetService.bake_targets(b)
+    def wear(path, kind): return HumanService.add_mhclo_asset(os.path.join(DATA, path), b, asset_type=kind, subdiv_levels=0, material_type="NONE")
+    p = [b, wear("clothes/male_casualsuit02/male_casualsuit02.mhclo", "Clothes"), wear("clothes/shoes01/shoes01.mhclo", "Clothes"), wear("eyes/low-poly/low-poly.mhclo", "Eyes"), wear("eyebrows/eyebrow001/eyebrow001.mhclo", "Eyebrows")]
+    p += [wear(f"hair/{h}/{h}.mhclo", "Hair") for h in HAIR]
+    ExportService.bake_modifiers_remove_helpers(b, bake_masks=True, remove_helpers=True); bpy.context.view_layer.update(); return r, p
+def points(o): return np.array([o.matrix_world @ v.co for v in o.data.vertices])
+rig, (body, suit, shoes, eyes, brows, *hairs) = person(RACES[0])
+FACES = []                                    # per other face: how far each point of body, eyes, brows and hair moves
+for race in RACES[1:len(SKINS)]:
+    r, p = person(race); neck, chin = ((rig.matrix_world @ rig.data.bones[n].head_local).z for n in ("neck_01", "head")); old = points(body); move = points(p[0]) - old
+    move -= move[np.abs(old[:, 2] - neck) < .02].mean(0); t = np.clip((old[:, 2] - neck - .01) / (chin - neck), 0, 1); shift = (points(p[0]) - old)[np.abs(old[:, 2] - neck) < .02].mean(0)
+    FACES.append([move * (t * t * (3 - 2 * t))[:, None]] + [points(a) - points(b) - shift for a, b in zip(p[3:], [eyes, brows, *hairs])])
+    for o in [r, *p]: bpy.data.objects.remove(o)
 bone = {b.name: rig.matrix_world @ b.head_local for b in rig.data.bones}
 hip, knee = bone["pelvis"].z, bone["calf_l"].z
 
 N = "clothes/male_casualsuit02/male_casualsuit02_normal.png"
 wool, trousers = material("tunic", (.36, .28, .18), .95, normal=N), material("trousers", (.10, .075, .055), .95, normal=N)
 leather = material("leather", (.085, .045, .025), .55)
-dress(body, material("skin", rough=.6, image="skins/young_asian_male/young_lightskinned_male_diffuse3.png"))
-dress(hair, material("hair", rough=.7, image="hair/short02/short02_diffuse.png", alpha=True)); dress(eyes, material("eyes", rough=.2, image="eyes/materials/brown_eye.png", size=256))
-dress(brows, material("brows", image="eyebrows/eyebrow001/eyebrow001.png", alpha=True, size=256))
+dress(body, material("skin", rough=.6, image=f"skins/{SKINS[0]}.png"))
+def neutral(m):
+    """Hair becomes light grey; the game multiplies it with the chosen colour."""
+    n = next(x for x in m.node_tree.nodes if x.type == 'TEX_IMAGE'); im = n.image.copy(); im.name = m.name; px = np.empty(len(im.pixels), np.float32); im.pixels.foreach_get(px); px = px.reshape(-1, 4)
+    l = px[:, :3].mean(1); l = (l / max(l[px[:, 3] > .5].mean(), .01)) ** .7 * .62; px[:, :3] = np.clip(l, 0, 1)[:, None]; im.pixels.foreach_set(px.ravel()); im.update(); im.pack(); n.image = im; return m
+def first_png(h): return f"hair/{h}/" + next(f for f in os.listdir(os.path.join(DATA, "hair", h)) if f.endswith("_diffuse.png"))
+for h, o in zip(HAIR, hairs): dress(o, neutral(material("hair_" + h, rough=.7, image=first_png(h), alpha=True)))
+dress(eyes, material("eyes", rough=.2, image="eyes/materials/brown_eye.png", size=256))
+dress(brows, neutral(material("hair_brows", image="eyebrows/eyebrow001/eyebrow001.png", alpha=True, size=256)))
 dress(shoes, material("shoes", (.05, .03, .02), .6, normal="clothes/shoes01/shoes01_normal.png"))
 dress(suit, wool, trousers)
 # shirt and trousers are separate pieces of one mesh: a piece whose middle is above the hip is shirt
@@ -139,16 +166,24 @@ for p in husk.data.polygons: p.material_index = 0
 husk.data.calc_loop_triangles(); d = husk.modifiers.new("d", 'DECIMATE'); d.ratio = min(1, 9000 / len(husk.data.loop_triangles))
 husk.modifiers.move(len(husk.modifiers) - 1, 0); bpy.ops.object.modifier_apply(modifier="d")
 bpy.ops.object.select_all(action='DESELECT')
-hero = [body, suit, shoes, hair, eyes, brows, skirt, belt]
+for k, moves in enumerate(FACES):
+    for o, move in zip([body, eyes, brows, *hairs], moves):
+        if not o.data.shape_keys: o.shape_key_add(name="Basis")
+        key = o.shape_key_add(name=f"Face{k + 1}", from_mix=False); turn = np.array(o.matrix_world.inverted().to_3x3())
+        key.data.foreach_set("co", (np.array([v.co for v in o.data.vertices]) + move @ turn.T).astype(np.float32).ravel())
+hero = [body, suit, shoes, eyes, brows, skirt, belt]
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import mage_outfit                            # the Mage: same body and skeleton, own clothes
-mage = mage_outfit.build(types.SimpleNamespace(**globals()))
+LOOKS = {"oda": dict(wool=(.075, .040, .030), trim=(.05, .03, .022), sash=(.05, .032, .02), mantle=(.10, .095, .085), apron=(.21, .185, .145), hood=False),
+         "scribe": dict(wool=(.035, .034, .036), trim=(.13, .02, .018), sash=(.13, .02, .018), hood=True)}
+mage = mage_outfit.build(types.SimpleNamespace(**globals()), **LOOKS.get(WHO, {}))
+if WHO in LOOKS: mage += hairs
 for o in hero: o.select_set(True)
 bpy.context.view_layer.objects.active = body; bpy.ops.object.join(); body.name = "SK_Player"
 bpy.ops.object.select_all(action='DESELECT')
 for o in mage: o.select_set(True)
 bpy.context.view_layer.objects.active = mage[0]; bpy.ops.object.join(); mage = mage[0]; mage.name = "SK_Mage"
-for o in (body, husk, mage):
+for o in [body, husk, mage] + ([] if WHO in LOOKS else hairs):
     bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active = o
     for g in [g for g in o.vertex_groups if g.name not in bone]: o.vertex_groups.remove(g)
     # softer joints under the arms and at the waist: the cloth folds instead of tearing
@@ -272,9 +307,9 @@ def fist():
     b.parent = rig.data.edit_bones["hand_r"]; b.use_connect = False; b.align_roll(ax.cross(-out_)); bpy.ops.object.mode_set(mode='OBJECT')  # local X = the knuckles, where a blade's edge goes
     order[:] = [b for b in rig.data.bones]; rest.update({b.name: b.matrix_local.copy() for b in order})
 
-def export(ob, clips, path, grip=False):
-    acts = [retarget(n, *v, grip=grip) for n, v in clips.items()]
-    bpy.ops.object.select_all(action='DESELECT'); rig.select_set(True); ob.select_set(True); bpy.context.view_layer.objects.active = rig
+def export(ob, clips, path, grip=False, extra=()):
+    acts = [retarget(n, *v, grip=grip and n not in STORY) for n, v in clips.items()]
+    bpy.ops.object.select_all(action='DESELECT'); rig.select_set(True); [o.select_set(True) for o in (ob, *extra)]; bpy.context.view_layer.objects.active = rig
     rig.animation_data.action = None
     for pb in rig.pose.bones: pb.matrix_basis.identity()
     for n, a in zip(clips, acts):
@@ -284,7 +319,15 @@ def export(ob, clips, path, grip=False):
     for a in acts: bpy.data.actions.remove(a)
     ob.data.calc_loop_triangles(); print("RESULT", os.path.basename(path), "tris", len(ob.data.loop_triangles), "size", [round(max((ob.matrix_world @ v.co)[i] for v in ob.data.vertices) - min((ob.matrix_world @ v.co)[i] for v in ob.data.vertices), 2) for i in range(3)], "KB", os.path.getsize(path) // 1024)
 
+if WHO in LOOKS:
+    export(mage, PEOPLE, os.path.join(out, WHO + ".glb")); sys.exit()
+for k, o in enumerate(hairs): o.name = o.data.name = f"SK_Hair{k}"
+end = "_f" if WHO == "woman" else ""
+os.makedirs(os.path.join(out, "skins"), exist_ok=True)
+for k, s in enumerate(SKINS):
+    im = bpy.data.images.load(os.path.join(DATA, "skins", s + ".png"), check_existing=False); im.scale(1024, 1024)
+    im.file_format = 'WEBP'; im.save(filepath=os.path.join(out, "skins", f"{WHO}_{k}.webp"), quality=88)
 fist()
-export(body, PLAYER, os.path.join(out, "player.glb"), True)
-export(mage, PLAYER, os.path.join(out, "mage.glb"), True)
-export(husk, HOLLOW, os.path.join(out, "hollow.glb"))
+export(body, {**PLAYER, **STORY}, os.path.join(out, f"player{end}.glb"), True, hairs)
+export(mage, {**PLAYER, **STORY}, os.path.join(out, f"mage{end}.glb"), True, hairs)
+if WHO == "man": export(husk, HOLLOW, os.path.join(out, "hollow.glb"))

@@ -8,6 +8,9 @@ const SPINE := [&"spine_01", &"spine_02", &"spine_03"]
 var legs := 0.0  ## radians, legs against chest
 var lean := Vector2.ZERO  ## radians: x to the right, y forward
 
+var open_hand := false  ## the clips keep the right hand closed round a weapon; this opens it like the left one
+
+var _fingers := {}  ## right finger bone: its left twin
 var _pelvis := -1
 var _feet: Array[int] = []
 var _spine: Array[int] = []
@@ -33,6 +36,14 @@ func _process_modification_with_delta(delta: float) -> void:
 		_feet = [s.find_bone("ball_l"), s.find_bone("ball_r")]
 		for n: StringName in SPINE:
 			_spine.append(s.find_bone(n))
+		for f: String in ["thumb", "index", "middle", "ring", "pinky"]:
+			for k: String in ["01", "02", "03"]:
+				if s.find_bone("%s_%s_r" % [f, k]) >= 0:
+					_fingers[s.find_bone("%s_%s_r" % [f, k])] = s.find_bone("%s_%s_l" % [f, k])
+	if open_hand and s.find_bone("weapon_r") >= 0:
+		for right: int in _fingers:
+			var q := s.get_bone_pose_rotation(_fingers[right])
+			s.set_bone_pose_rotation(right, Quaternion(q.x, -q.y, -q.z, q.w))
 	var count := s.get_bone_count()
 	if _begin and _last.size() == count:
 		_gap.resize(count)

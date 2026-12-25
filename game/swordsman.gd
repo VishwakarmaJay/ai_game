@@ -50,7 +50,7 @@ var _cast_at := -9.0
 
 func _init(p_player: Player) -> void:
 	super(p_player)
-	outfit = preload("res://assets/player.glb")
+	outfits = [preload("res://assets/player.glb"), preload("res://assets/player_f.glb")]
 	weapon = preload("res://sword.tscn").instantiate()
 	weapon.add_child(_trail)
 	var blade: MeshInstance3D = weapon.find_children("SM_SwordBlade*", "MeshInstance3D", true, false)[0]

@@ -332,7 +332,7 @@ func test_grip() -> bool:
 
 
 func mage_outfit() -> PackedScene:
-	return player._styles["Mage"].outfit
+	return player._styles["Mage"].outfits[0]
 
 
 func test_nothing_left() -> bool:

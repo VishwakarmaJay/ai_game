@@ -10,8 +10,8 @@ config_version=5
 
 [application]
 
-config/name="Twicesworn - Phase 0"
-run/main_scene="res://main.tscn"
+config/name="Twicesworn"
+run/main_scene="res://title.tscn"
 config/features=PackedStringArray("4.8", "Forward Plus")
 
 [display]

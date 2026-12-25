@@ -37,7 +37,7 @@ A chapter carries the player through its level range, so level 50 depends on sto
 **Test:** a new player makes three different skills without help and wants to make a fourth. The joined skill feels better than two separate skills.
 
 ## Phase 1: The Boat
-Script: [01-the-boat.md](script/01-the-boat.md).
+**Status: built 2026-12-25 in `game/`, waiting for playtests.** Script: [01-the-boat.md](script/01-the-boat.md).
 
 | Scene | What happens | Place to build |
 |---|---|---|
@@ -46,6 +46,15 @@ Script: [01-the-boat.md](script/01-the-boat.md).
 | 1B The house | Two beds, two bowls | One room |
 | 1C The oath house | You choose a class; the page burns black | One room |
 | 1D The shore | First Hollow, first skill, first name. Afterwards the camp fire opens, with the phase 0 crafting screen | Same shore, at night |
+
+What was decided while building it:
+- The title screen starts the game: go on, new story, training shore (the old arena), quit. The game saves at the start of each scene and after each crafted skill, in one file.
+- All five oaths lie on the table. Only Swordsman and Mage can be sworn; the other three pages say that they come later.
+- Canon skills are plain fire: "The First Cut" (Swordsman) and "The First Flame" (Mage) [ASSUMPTION: names]. The first use lands, the second gutters out.
+- The memory the player pays decides the element: soup is Fire, bells are Storm, the sea is Frost. The save remembers which one, for later chapters.
+- The first Hollow can only fall to the new skill. A player who falls first starts the fight again on the spot.
+- The player is level 1 in the chapter and level 5 at the camp fire after it.
+- An empty name field gives "Wren" [ASSUMPTION].
 
 **Test:** the player remembers the name of their skill the next day, and asks who the voice is.
 

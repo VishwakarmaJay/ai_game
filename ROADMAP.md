@@ -10,7 +10,7 @@ Date: 2026-12-24. Updated 2026-12-25: the game is built in small phases.
 | 3 | **Benchmark on mains power** | Frame time and VRAM recorded. **Done: passed, keep Godot** | **Keep Godot, or compare Unity** |
 | 4 | Choose a game concept | One page: camera, core action, art style, platform. **Proposed: [Twicesworn](design/GDD.md), awaiting the user's decision. Four direction and story agents and nine making skills added 2026-12-25; each agent passed one task** | What to build first |
 | 5 | Phase 0: arena | Crafting and one joined skill are fun in a grey room ([test](design/PHASES.md)). **Built, not playtested** | Fun is worth pursuing |
-| 6 | Phase 1: The Boat | Chapter 1 is playable within the performance budget | Share a demo, change, or stop |
+| 6 | Phase 1: The Boat | Chapter 1 is playable within the performance budget. **Built (239 to 350 fps at 1080p, about 640 MB VRAM), not playtested** | Share a demo, change, or stop |
 | 7 | Phases 2 to 7 | One chapter at a time, each with its own test | Continue or stop after each |
 | 8 | Trailer and audio pipeline | 30-second finished clip | Marketing |
 

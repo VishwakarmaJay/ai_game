@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dpepdvpp673xs"
-path="res://.godot/imported/mage_middleage_lightskinned_male_diffuse.webp-70526d269af02448c4681035f0281bd3.ctex"
+uid="uid://dtel7lcwyyf2v"
+path="res://.godot/imported/player_f_long01_diffuse.webp-0c22d5ff47f93304f62a0672c62547a6.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "f740392ff6e03989cfa0475786f07e7c"
+"md5": "a410f37434ba15e0136479e5baa1ea04"
 }
 
 [deps]
 
-source_file="res://assets/mage_middleage_lightskinned_male_diffuse.webp"
-dest_files=["res://.godot/imported/mage_middleage_lightskinned_male_diffuse.webp-70526d269af02448c4681035f0281bd3.ctex"]
+source_file="res://assets/player_f_long01_diffuse.webp"
+dest_files=["res://.godot/imported/player_f_long01_diffuse.webp-0c22d5ff47f93304f62a0672c62547a6.ctex"]
 
 [params]
 

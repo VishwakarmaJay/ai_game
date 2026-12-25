@@ -6,6 +6,7 @@ signal died
 const SPEED := 6.0
 const WALK := 1.4
 const SPRINT := 8.0
+const JOG := 3.2  ## without a weapon
 const START := 4.5  ## top speeds gained per second
 const STOP := 6.5
 const MAX_HEALTH := 100.0
@@ -24,6 +25,13 @@ const STICK := 3.0
 var cls := "Swordsman"
 var level := 10
 var health := MAX_HEALTH
+var avatar := Avatar.new()
+var free := true  ## false: a scene moves the player, the controls do nothing
+var armed := true:  ## false: no weapon and no fighting, only walking
+	set(on):
+		if armed != on:
+			armed = on
+			_arm()
 
 var _yaw := 0.0
 var _pitch := -0.3
@@ -76,8 +84,38 @@ func _exit_tree() -> void:
 ## The clothes follow the first class, the weapon follows the last skill.
 func _dress() -> void:
 	_worn = cls
-	human.wear(_styles[cls].outfit)
-	draw(cls)
+	human.wear(_styles[cls].outfits[avatar.body])
+	avatar.apply(human)
+	if armed:
+		draw(cls)
+
+
+## Puts the player somewhere, looking at a point. For scenes.
+func place(at: Vector3, towards: Vector3) -> void:
+	global_position = at
+	velocity = Vector3.ZERO
+	_yaw = atan2(at.x - towards.x, at.z - towards.z)
+	_pitch = -0.2
+	body.global_basis = Basis(Vector3.UP, _yaw)
+	human.move(0.0)
+	reset_physics_interpolation()
+
+
+## Another face or body. Call it after changing `avatar`.
+func show_avatar() -> void:
+	_worn = ""
+	_dress()
+
+
+func _arm() -> void:
+	_end_move()
+	_lock = null
+	if armed:
+		style = null
+		draw(cls)
+	else:
+		human.hold(null)
+		human.stand(&"Idle")
 
 
 func style_of(form: StringName) -> Style:
@@ -124,6 +162,8 @@ func _process(delta: float) -> void:
 
 
 func _look(by: Vector2) -> void:
+	if not free:
+		return
 	if not locked():
 		_yaw -= by.x
 	_pitch = clampf(_pitch - by.y, deg_to_rad(-65.0), deg_to_rad(20.0))
@@ -133,22 +173,22 @@ func _physics_process(delta: float) -> void:
 	_clock += delta
 	if cls != _worn:
 		_dress()
-	elif level < Skill.JOIN_LEVEL and style != _styles[cls]:
+	elif armed and level < Skill.JOIN_LEVEL and style != _styles[cls]:
 		draw(cls)
 	if health <= 0.0:
 		return
 	for action: StringName in [&"dodge", &"attack", &"skill_1", &"skill_2", &"skill_3", &"skill_4"]:
-		if Input.is_action_just_pressed(action):
+		if armed and free and Input.is_action_just_pressed(action):
 			_pressed[action] = _clock
 	if Input.is_action_just_pressed(&"attack"):
 		_held_since = _clock
-	if Input.is_action_just_pressed(&"lock_on"):
+	if armed and free and Input.is_action_just_pressed(&"lock_on"):
 		_lock = null if locked() else _nearest()
 	elif _lock and not locked():
 		_lock = _nearest()  # the target fell: take the next one
-	var stick := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+	var stick := Input.get_vector("move_left", "move_right", "move_forward", "move_back") if free else Vector2.ZERO
 	var move := Vector3(stick.x, 0, stick.y).rotated(Vector3.UP, _yaw)
-	_sprints = Input.is_action_pressed(&"sprint") and stick.length() > 0.5 and _move == null and _clock >= _rush_until
+	_sprints = armed and Input.is_action_pressed(&"sprint") and stick.length() > 0.5 and _move == null and _clock >= _rush_until
 
 	if _clock >= _rush_until:
 		if _clock >= _next_dodge and _wants(&"dodge"):
@@ -170,7 +210,8 @@ func _physics_process(delta: float) -> void:
 			_pressed.erase(action)
 
 	_walk(move, delta)
-	style.tick(delta)
+	if armed:
+		style.tick(delta)
 
 
 func _walk(move: Vector3, delta: float) -> void:
@@ -182,7 +223,7 @@ func _walk(move: Vector3, delta: float) -> void:
 		flat = _rush * (1.6 - 1.2 * part if _rush_eases else 1.0)
 	else:
 		collision_mask = 1 | 4
-		var top := SPRINT if _sprints else (WALK if Input.is_action_pressed(&"walk") else SPEED)
+		var top := SPRINT if _sprints else (WALK if Input.is_action_pressed(&"walk") else (SPEED if armed else JOG))
 		if _move:
 			top *= _move.pace
 		elif skills.clock < skills.busy_until:

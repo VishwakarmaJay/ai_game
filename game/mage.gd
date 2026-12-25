@@ -32,7 +32,7 @@ var _arm: CastArm
 
 func _init(p_player: Player) -> void:
 	super(p_player)
-	outfit = preload("res://assets/mage.glb")
+	outfits = [preload("res://assets/mage.glb"), preload("res://assets/mage_f.glb")]
 	weapon = preload("res://wand.tscn").instantiate()
 	idle = &"Idle"
 	combo = [

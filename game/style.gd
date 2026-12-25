@@ -23,7 +23,7 @@ class Move:
 		return m
 
 var player: Player
-var outfit: PackedScene
+var outfits: Array[PackedScene] = []  ## for a man, for a woman
 var weapon: Node3D
 var idle := &"SwordIdle"
 var combo: Array[Move] = []

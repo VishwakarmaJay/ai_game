@@ -3,6 +3,8 @@ extends Node3D
 ## An animated human body. move() walks, runs and sprints without sliding feet; act() plays one clip
 ## on top, on the whole body or only above the hips so the legs keep running.
 
+const LEGS := 0.9632
+
 @export var model: PackedScene
 ## For each clip, slowest first: the speed at which it plays alone, and the metres one cycle covers.
 ## The clips start on the same foot, so they blend step for step.
@@ -13,6 +15,7 @@ var skeleton: Skeleton3D
 var player: AnimationPlayer
 var pose: HumanPose
 
+var _legs := 1.0  ## length of the legs against the man for whom `gaits` was measured
 var _body: Node3D
 var _tree: AnimationTree
 var _idle: AnimationNodeAnimation
@@ -40,7 +43,9 @@ func wear(outfit: PackedScene) -> void:
 		_item.get_parent().remove_child(_item)
 	model = outfit
 	_tree.free()
-	_body.free()
+	remove_child(_body)
+	# One frame later: the renderer may still have to read its new materials.
+	get_tree().process_frame.connect(_body.queue_free, CONNECT_ONE_SHOT)
 	_build()
 	if _item:
 		hold(_item)
@@ -59,7 +64,9 @@ func _build() -> void:
 				mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR  # hair: no sorting faults
 				mat.alpha_scissor_threshold = 0.4
 	pose = HumanPose.new()
+	pose.open_hand = _item == null
 	skeleton.add_child(pose)
+	_legs = skeleton.get_bone_global_rest(skeleton.find_bone("pelvis")).origin.y / LEGS
 
 	var graph := AnimationNodeBlendTree.new()
 	_idle = AnimationNodeAnimation.new()
@@ -77,7 +84,7 @@ func _build() -> void:
 		graph.connect_node(StringName("mix%d" % i), 1, StringName("seek%d" % i))
 		last = StringName("mix%d" % i)
 	_act = AnimationNodeAnimation.new()
-	_act.animation = &"Hit"
+	_act.animation = _stand
 	_shot = AnimationNodeOneShot.new()
 	_shot.fadein_time = 0.0  # HumanPose does it better
 	_shot.fadeout_time = 0.25
@@ -107,10 +114,14 @@ func meshes() -> Array:
 
 
 ## Puts an item in the right fist. Its +Y leaves on the thumb side, its origin is the middle of the fist.
+## null empties the hand, and the fist opens.
 func hold(item: Node3D) -> void:
 	if _item and _item != item:
 		_item.get_parent().remove_child(_item)
 	_item = item
+	pose.open_hand = item == null
+	if item == null:
+		return
 	var hand := skeleton.get_node_or_null(^"Grip") as BoneAttachment3D
 	if hand == null:
 		hand = BoneAttachment3D.new()
@@ -164,7 +175,7 @@ func _process(delta: float) -> void:
 		if i:
 			stride = lerpf(stride, gaits[i].y, mix)
 	if _speed > 0.05:
-		_step = fposmod(_step + pace * delta / stride * (-1.0 if _backward else 1.0), 1.0)
+		_step = fposmod(_step + pace * delta / (stride * _legs) * (-1.0 if _backward else 1.0), 1.0)
 	for i in gaits.size():
 		_tree.set("parameters/seek%d/seek_request" % i, _step * player.get_animation(gait_clips[i]).length)
 

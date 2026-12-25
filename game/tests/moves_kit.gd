@@ -122,6 +122,8 @@ func check_grip(outfit: PackedScene, label: String) -> void:
 	var s: Skeleton3D = model.find_children("*", "Skeleton3D")[0]
 	var clips: AnimationPlayer = model.find_children("*", "AnimationPlayer")[0]
 	for clip in clips.get_animation_list():
+		if clip in ["LieUp", "SitDown", "Sit", "StandUp", "Talk", "Take", "Eat"]:
+			continue  # played only with an empty, open hand
 		var worst := 0.0
 		var length := clips.get_animation(clip).length
 		clips.play(clip)

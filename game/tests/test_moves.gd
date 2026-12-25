@@ -9,7 +9,8 @@ func tests() -> Array[String]:
 
 func test_grip() -> bool:
 	for cls: String in ["Swordsman", "Mage"]:
-		check_grip(player._styles[cls].outfit, cls)
+		for outfit: PackedScene in player._styles[cls].outfits:
+			check_grip(outfit, cls)
 	await stage("Swordsman")
 	ok(player.style.weapon.global_position.distance_to(bone(&"weapon_r").origin) < 0.02, "the weapon sits in the fist")
 	return true

@@ -37,7 +37,9 @@ def image(name, rgb, data=False):
 def srgb(c): return np.where(c < .0031308, c * 12.92, 1.055 * np.maximum(c, 1e-6) ** (1 / 2.4) - .055)
 
 
-def build(kit):
+def build(kit, wool=WOOL, trim=TRIM, sash=SASH, mantle=None, apron=None, hood=True):
+    """Colours are linear. mantle: another colour for the shoulders. apron: a colour for the front of the skirt."""
+    colours = dict(wool=wool, trim=trim, sash=sash, mantle=mantle or wool, apron=apron or wool)
     bone, mid, waist = kit.bone, kit.mid, kit.waist
     shade, normal = wool_images(); normal = image("wool_normal", normal, True)
     def wool(name, colour):
@@ -45,8 +47,9 @@ def build(kit):
         c = t.nodes.new('ShaderNodeTexImage'); c.image = image(name, srgb(np.dstack([shade * x for x in colour]))); t.links.new(c.outputs[0], b.inputs["Base Color"])
         i, k = t.nodes.new('ShaderNodeTexImage'), t.nodes.new('ShaderNodeNormalMap'); i.image = normal
         t.links.new(i.outputs[0], k.inputs["Color"]); t.links.new(k.outputs[0], b.inputs["Normal"]); m.use_backface_culling = False; return m
-    blue, trim = wool("robe", WOOL), wool("robe_trim", TRIM)
-    sash, under = kit.material("robe_sash", SASH, .9), kit.material("under", (.035, .034, .036), .95)
+    blue, trim = wool("robe", colours["wool"]), wool("robe_trim", colours["trim"])
+    shawl = wool("robe_shawl", colours["mantle"]) if mantle else blue; front = wool("robe_apron", colours["apron"]) if apron else blue
+    sash, under = kit.material("robe_sash", colours["sash"], .9), kit.material("under", (.035, .034, .036), .95)
     sash.use_backface_culling = under.use_backface_culling = False
     pin = kit.material("pin", (.42, .38, .30), .45)
 
@@ -114,7 +117,7 @@ def build(kit):
         w = {k: v * (1 - part) for k, v in ({"pelvis": 1} if t > .12 else nearest(c)).items()}
         for s, q in (("l", left), ("r", 1 - left)): w[f"thigh_{s}"] = w.get(f"thigh_{s}", 0) + part * q * (1 - low); w[f"calf_{s}"] = w.get(f"calf_{s}", 0) + part * q * low
         return w
-    faces = grid(K, ROUND, True); skirt = finish("robe_skirt", co, faces, [blue, trim], [int(i // ROUND >= K - 2) for i in range(len(faces))], legs, uv)
+    faces = grid(K, ROUND, True); skirt = finish("robe_skirt", co, faces, [blue, trim, front], [2 if apron and min(i % ROUND, ROUND - 1 - i % ROUND) < 11 and i // ROUND < K - 2 else int(i // ROUND >= K - 2) for i in range(len(faces))], legs, uv)
 
     # --- sash, a narrow belt over it, and one hanging end
     top = [x for x in kit.rows[0][1]]
@@ -147,7 +150,7 @@ def build(kit):
         for i in range(C):
             a = i / C * math.tau; q = far[j, i] + .013 + .012 * j / R + math.sin(a * 9 + 1) * .006 * step(.4, 1, j / R) - (.012 if k == R else 0)
             co.append(heart + ways[j * C + i] * q + Vector((0, 0, .012 if k == R else 0))); uv.append((round(1.3 * TILE) * i / C, k * .03 * TILE))
-    faces = grid(R + 1, C, True); mantle = finish("robe_mantle", co, faces, [blue, trim], [int(i // C >= R - 2) for i in range(len(faces))], nearest, uv)
+    faces = grid(R + 1, C, True); mantle = finish("robe_mantle", co, faces, [shawl, trim], [int(i // C >= R - 2) for i in range(len(faces))], nearest, uv)
 
     # --- hood, lying in folds round the neck and down the back
     neck = bone["neck_01"]; N, S_ = 37, 14; co, uv = [], []
@@ -161,25 +164,20 @@ def build(kit):
             p += out * math.sin(b * 3 + a * 2) * .0045 * behind; co.append(p); uv.append((i * .018 * TILE, j * .022 * TILE))
     faces = grid(N, S_, True); n = len(co); faces += [tuple(range(S_ - 1, -1, -1)), tuple(range(n - S_, n))]
     def carried(c, _=0): w = nearest(c); return {**{k: v * .7 for k, v in w.items()}, "spine_03": w.get("spine_03", 0) * .7 + .3}
-    hood = finish("robe_hood", co, [f[::-1] for f in faces], [blue], [0] * len(faces), carried, uv)
+    cowl = finish("robe_hood", co, [f[::-1] for f in faces], [blue], [0] * len(faces), carried, uv)
 
     # --- a bone pin that closes the mantle
     i = 0; k = 5; spot = heart + ways[k * C + i] * (far[k, i] + .024); co = [spot + Vector((0, -.010, 0))] + [spot + Vector((math.sin(q / 10 * math.tau) * .021, 0, math.cos(q / 10 * math.tau) * .021)) for q in range(10)]
     clasp = finish("pin", co, [(0, 1 + (q + 1) % 10, 1 + q) for q in range(10)], [pin], [0] * 10, nearest, [(c.x, c.z) for c in co])
 
-    # --- an older man: other skin, grey hair
-    face = kit.copy(kit.body); kit.dress(face, kit.material("mage_skin", rough=.65, image="skins/middleage_caucasian_male/middleage_lightskinned_male_diffuse.png"))
-    hair, brows = kit.copy(kit.hair), kit.copy(kit.brows)
-    for o in (hair, brows):
-        g = o.data.materials[0].copy(); g.name = "grey_" + g.name; o.data.materials[0] = g; n = next(x for x in g.node_tree.nodes if x.type == 'TEX_IMAGE')
-        im = n.image.copy(); im.name = "grey_" + n.image.name; px = np.empty(len(im.pixels), np.float32); im.pixels.foreach_get(px); px = px.reshape(-1, 4)
-        l = px[:, :3].mean(1); l = l / max(l[px[:, 3] > .5].mean(), .01) * .40; px[:, :3] = np.clip(np.outer(l, (1.0, .97, .92)), 0, 1); im.pixels.foreach_set(px.ravel()); im.update(); im.pack(); n.image = im
+    face = kit.copy(kit.body)
     pants = kit.copy(kit.suit); bm = bmesh.new(); bm.from_mesh(pants.data); bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.material_index == 0 or f.calc_center_median().z > kit.knee], context='FACES'); bm.to_mesh(pants.data)  # no thighs: the robe always hides them, and they would poke through; bm.free()
     turn = pants.matrix_world; home = turn.inverted()                      # and the shins get thinner upwards, inside the narrow cloth
     for v in pants.data.vertices:
         q = turn @ v.co; s = "l" if q.x > 0 else "r"; a, b = bone[f"calf_{s}"], bone[f"foot_{s}"]; axis = a.lerp(b, min(1, max(0, (a.z - q.z) / (a.z - b.z))))
         thin = 1 - .55 * step(hem + .02, kit.knee - .06, q.z); v.co = home @ Vector((axis.x + (q.x - axis.x) * thin, axis.y + (q.y - axis.y) * thin, q.z))
-    parts = [face, tight, robe, skirt, band, belt, tail, mantle, hood, clasp, pants, kit.copy(kit.shoes), hair, kit.copy(kit.eyes), brows]
+    parts = [face, tight, robe, skirt, band, belt, tail, mantle, cowl, clasp, pants, kit.copy(kit.shoes), kit.copy(kit.eyes), kit.copy(kit.brows)]
+    if not hood: parts.remove(cowl); bpy.data.objects.remove(cowl)
     for o in parts: o.data.calc_loop_triangles(); print("MAGE", o.name, len(o.data.loop_triangles), [x.name for x in o.data.uv_layers])
     return parts
 

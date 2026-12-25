@@ -89,6 +89,12 @@ func _ready() -> void:
 	box.add_child(done)
 
 
+## In the story the class and the level are not a choice.
+func for_story() -> void:
+	for row: String in ["Class", "Level (test)"]:
+		_rows[row].get_parent().visible = false
+
+
 func open() -> void:
 	get_tree().paused = true
 	visible = true

@@ -61,6 +61,7 @@ func _ready() -> void:
 func show_state(player: Player, hint: String, made: int) -> void:
 	_health.value = player.health
 	_hint.text = hint
+	_made.visible = made >= 0
 	_made.text = "Level %d %s     Different skills made: %d" % [player.level, "Mage + Swordsman" if player.level >= Skill.JOIN_LEVEL else player.cls, made]
 	for i in 4:
 		var skill := player.skills.slots[i]
