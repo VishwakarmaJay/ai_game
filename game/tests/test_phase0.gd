@@ -8,7 +8,7 @@ var player: Player
 
 
 func _initialize() -> void:
-	for t: String in ["test_maths", "test_every_recipe_hits", "test_joined", "test_essences", "test_player", "test_enemy_and_waves", "test_human", "test_craft_screen", "test_layout"]:
+	for t: String in ["test_maths", "test_every_recipe_hits", "test_joined", "test_essences", "test_player", "test_enemy_and_waves", "test_human", "test_shore", "test_effects_clean_up", "test_craft_screen", "test_layout"]:
 		seed(7)
 		main = load("res://main.tscn").instantiate()
 		root.add_child(main)
@@ -176,10 +176,10 @@ func test_player() -> bool:
 	await tap(&"attack")
 	await ticks(40)
 	ok(dummy.combo > 0.0, "mage shot reaches the dummy")
-	player.revive(Vector3(0, 0.05, -18))
+	player.revive(Vector3(0, 0.05, -14))
 	player.start_dash(Vector3.FORWARD, 12.0, 0.2)
 	await ticks(30)
-	ok(player.global_position.z > -19.6, "a dash cannot pass a wall")
+	ok(player.global_position.z > -17.1 and player.global_position.z < -16.0, "a dash stops at the sea wall (%s)" % player.global_position.z)
 	return true
 
 
@@ -230,6 +230,44 @@ func test_human() -> bool:
 	player.revive(Vector3(0, 0.05, 3))
 	await ticks(20)
 	ok(head.call() > 1.2, "stands again after reviving")
+	return true
+
+
+func test_effects_clean_up() -> bool:
+	player.level = 50
+	await ticks(5)
+	var before := main.find_children("*", "", true, false).size()
+	for form: StringName in Skill.FORMS:
+		for essence: StringName in Skill.ESSENCES:
+			for twist: StringName in [&"split", &"linger"]:
+				player.skills.clear()
+				player.skills.ready_at[0] = 0.0
+				player.skills.slots[0] = Skill.make([form], essence, twist)
+				ok(player.skills.cast(0), "%s %s %s casts" % [form, essence, twist])
+				await ticks(12)
+	await ticks(330)
+	ok(player.skills.get_child_count() == 0, "no effect is left behind (%d)" % player.skills.get_child_count())
+	var after := main.find_children("*", "", true, false).size()
+	ok(after <= before, "the arena is as empty as before (%d, was %d)" % [after, before])
+	return true
+
+
+func test_shore() -> bool:
+	var shape := CylinderShape3D.new()
+	shape.radius = 13.5  # the Hollow appear at 13 m and walk straight in
+	shape.height = 1.5
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = shape
+	query.transform.origin.y = 1.0
+	query.collision_mask = 1
+	await ticks(2)
+	ok(main.get_world_3d().direct_space_state.intersect_shape(query).is_empty(), "nothing solid stands in the fighting ground")
+	var land := (main.get_node("Shore/Ground").find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh.generate_triangle_mesh()
+	for x in range(-16, 17, 4):
+		for z in range(-14, 17, 4):
+			var hit := land.intersect_ray(Vector3(x, 9, z), Vector3.DOWN)
+			ok(not hit.is_empty() and absf(hit.position.y) < 0.08, "ground picture matches the floor at %d, %d" % [x, z])
+	ok((main.get_node("Shore/Grass") as MultiMeshInstance3D).multimesh.instance_count > 1000, "grass is planted")
 	return true
 
 

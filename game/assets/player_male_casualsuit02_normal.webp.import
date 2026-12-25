@@ -2,13 +2,10 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dmmeyvr7iporu"
+uid="uid://p37d1ifq5l5x"
 path="res://.godot/imported/player_male_casualsuit02_normal.webp-33ca8fd47c3b60e1a5b3bdf1e131e091.ctex"
 metadata={
 "vram_texture": false
-}
-generator_parameters={
-"md5": "8aab68ef7f1e6e0b381ab706484e8a96"
 }
 
 [deps]
@@ -27,7 +24,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=true
+mipmaps/generate=false
 mipmaps/limit=-1
 mipmaps/preserve_alpha_test_coverage=false
 mipmaps/alpha_test_threshold=0.5

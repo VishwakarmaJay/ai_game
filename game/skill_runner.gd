@@ -21,6 +21,7 @@ var ready_at: Array[float] = [0.0, 0.0, 0.0, 0.0]
 var clock := 0.0
 var busy_until := 0.0
 
+var _turn := 1  ## cuts go left, then right
 var _queue: Array[Dictionary] = []
 var _bolts: Array[Dictionary] = []
 var _areas: Array[Dictionary] = []
@@ -49,7 +50,7 @@ func cast(slot: int) -> bool:
 	busy_until = clock + stats.windup + 0.15
 	if stats.windup > 0.0:
 		player.human.act(&"Charge", 2.1, true)
-		Fx.flash(self, Fx.sphere(0.9), Transform3D(Basis(), player.global_position + Vector3.UP), skill.colour(), stats.windup, 0.35)
+		Fx.charge(player, skill.essence, stats.windup)
 	_later(stats.windup, _run_step.bind(skill, stats.damage, 0, HERE))
 	return true
 
@@ -103,13 +104,14 @@ func _beat(skill: Skill, form: StringName, damage: float, origin: Vector3, twist
 
 ## side: 0 is the real form, 1 and -1 are the copies made by Split.
 func _form(skill: Skill, form: StringName, damage: float, origin: Vector3, dir: Vector3, side: int, linger: bool, next: Callable) -> void:
-	var colour := skill.colour()
+	var essence := skill.essence
 	if side == 0:
-		player.animate(form)
+		player.animate(form, essence)
 	var start := player.global_position if origin == HERE else origin
 	match form:
 		&"slash":
-			Fx.flash(self, Fx.sector(3.2, 100.0), Fx.looking(start + Vector3.UP, dir), colour)
+			_turn = -_turn
+			Fx.arc(self, Fx.looking(start + Vector3.UP, dir), 3.2, 100.0, essence, 0.32, _turn)
 			_hit(_in_cone(start, dir, 3.2, 100.0), damage, skill)
 			if linger:
 				_add_area(start + dir * 1.8, start + dir * 1.8, 1.8, damage, skill)
@@ -118,7 +120,7 @@ func _form(skill: Skill, form: StringName, damage: float, origin: Vector3, dir: 
 			for i in 4:
 				_later(0.09 * i, func() -> void:
 					var from := player.global_position if origin == HERE else origin
-					Fx.flash(self, Fx.sector(2.8, 60.0), Fx.looking(from + Vector3.UP * (0.6 + 0.25 * i), dir), colour, 0.15)
+					Fx.arc(self, Fx.looking(from + Vector3.UP * (0.8 + 0.15 * i), dir), 2.8, 60.0, essence, 0.2, 1 if i % 2 else -1, 0.9 - 0.35 * i)
 					_hit(_in_cone(from, dir, 2.8, 60.0), damage * 0.35, skill))
 			if linger:
 				_add_area(start + dir * 1.6, start + dir * 1.6, 1.4, damage, skill)
@@ -126,9 +128,12 @@ func _form(skill: Skill, form: StringName, damage: float, origin: Vector3, dir: 
 		&"dash":
 			if side == 0:
 				player.start_dash(dir, DASH_LENGTH, DASH_TIME)
+				var trail := Fx.emitter(player, essence, &"flame" if essence == &"fire" else &"spark", 0.4)
+				trail.position = Vector3.UP
+				trail.create_tween().tween_callback(Fx.release.bind(trail)).set_delay(DASH_TIME)  # not queued: clear() would lose it
 			_later(DASH_TIME, func() -> void:
 				var end := player.global_position if side == 0 else start + dir * DASH_LENGTH
-				Fx.line(self, start + Vector3.UP, end + Vector3.UP, 0.8, colour, 0.35, 0.5)
+				Fx.dash(self, start, end, essence)
 				_hit(_near_line(start, end, 1.5), damage, skill)
 				if linger:
 					_add_area(start, end, 1.1, damage, skill)
@@ -139,19 +144,22 @@ func _form(skill: Skill, form: StringName, damage: float, origin: Vector3, dir: 
 		&"burst":
 			var centre := player.aim_point(8.0) if origin == HERE else origin
 			centre += dir.cross(Vector3.UP) * 3.0 * side
-			Fx.flash(self, Fx.disc(3.0), Transform3D(Basis(), centre + Vector3.UP * 0.05), colour, 0.3, 0.35)
+			Fx.warning(self, centre, 3.0, essence, 0.22)
 			_later(0.22, func() -> void:
-				Fx.flash(self, Fx.sphere(3.0), Transform3D(Basis(), centre), colour, 0.35, 0.3)
+				Fx.blast(self, centre, 3.0, essence, centre.distance_to(player.global_position) < 2.5)
+				player.kick(0.5)
 				_hit(_near_line(centre, centre, 3.0), damage * 1.2, skill)
 				if linger:
 					_add_area(centre, centre, 3.0, damage, skill)
 				if next.is_valid():
 					next.call(centre))
 		&"beam":
+			var ray := Fx.beam(self, start + Vector3.UP * 1.2 + dir * 0.7, start + Vector3.UP * 1.2 + dir * 12.0, essence, 0.62)
 			for i in 6:
 				_later(0.1 * i, func() -> void:
 					var from := player.global_position if origin == HERE else origin
-					Fx.line(self, from + Vector3.UP + dir * 0.6, from + Vector3.UP + dir * 12.0, 0.45, colour, 0.14)
+					if is_instance_valid(ray):
+						ray.global_position = from + Vector3.UP * 1.2 + dir * 0.7
 					_hit(_near_line(from, from + dir * 12.0, 0.9), damage * 0.25, skill))
 			if linger:
 				_add_area(start + dir, start + dir * 12.0, 0.9, damage, skill)
@@ -166,12 +174,7 @@ func _finish(next: Callable, end: Vector3, delay: float) -> void:
 # --- things that live for a while ---
 
 func _add_bolt(from: Vector3, dir: Vector3, damage: float, skill: Skill, linger: bool, next: Callable) -> void:
-	var node := MeshInstance3D.new()
-	node.mesh = Fx.sphere(0.3 if skill else 0.16)
-	node.material_override = Fx.material(skill.colour() if skill else Color(0.85, 0.85, 1.0))
-	add_child(node)
-	node.global_position = from + Vector3.UP + dir * 0.6
-	node.reset_physics_interpolation()
+	var node := Fx.bolt(self, from + Vector3.UP * 1.2 + dir * 0.6, dir, skill.essence if skill else &"")
 	_bolts.append({node = node, pos = from + dir * 0.6, dir = dir, left = 18.0, damage = damage, skill = skill, linger = linger, next = next})
 
 
@@ -182,11 +185,12 @@ func _move_bolts(delta: float) -> void:
 		var hit := _near_line(b.pos, to, 0.9)
 		b.pos = to
 		b.left -= step
-		b.node.global_position = to + Vector3.UP
+		b.node.global_position = to + Vector3.UP * 1.2
 		if hit.is_empty() and b.left > 0.0:
 			continue
 		_bolts.erase(b)
-		b.node.queue_free()
+		Fx.release(b.node)
+		Fx.impact(self, to + Vector3.UP * 1.2, b.skill.essence if b.skill else &"")
 		if not hit.is_empty():
 			_hit([hit[0]], b.damage, b.skill)
 		if b.linger:
@@ -196,12 +200,7 @@ func _move_bolts(delta: float) -> void:
 
 
 func _add_area(from: Vector3, to: Vector3, radius: float, damage: float, skill: Skill) -> void:
-	var node: MeshInstance3D
-	var up := Vector3.UP * 0.06
-	if from.distance_to(to) < 0.05:
-		node = Fx.flash(self, Fx.disc(radius), Transform3D(Basis(), from + up), skill.colour(), LINGER_TIME, 0.45)
-	else:
-		node = Fx.line(self, from + up, to + up, radius * 2.0, skill.colour(), LINGER_TIME, 0.45, 0.05)
+	var node := Fx.area(self, from, to, radius, skill.essence, LINGER_TIME)
 	_areas.append({node = node, from = from, to = to, radius = radius, damage = damage * LINGER_SHARE, skill = skill, next = clock + LINGER_TICK, until = clock + LINGER_TIME})
 
 
@@ -218,14 +217,18 @@ func _tick_areas() -> void:
 
 ## light = a tick from an area. It never freezes or jumps, so effects cannot feed each other.
 func _hit(targets: Array, damage: float, skill: Skill, light := false) -> void:
+	if not light and not targets.is_empty():
+		player.kick(0.15)
 	for t: Hollow in targets:
+		if not light:
+			Fx.impact(self, t.global_position + Vector3.UP * 1.1, skill.essence if skill else &"")
 		t.take_hit(damage, skill.essence if skill else &"", light, player.global_position)
 		if skill == null or skill.essence != &"storm" or light:
 			continue
 		var others := _near_line(t.global_position, t.global_position, 6.0).filter(func(o: Hollow) -> bool: return o != t)
 		if not others.is_empty():
 			var o: Hollow = others[0]
-			Fx.line(self, t.global_position + Vector3.UP, o.global_position + Vector3.UP, 0.12, skill.colour(), 0.25, 0.9)
+			Fx.lightning(self, t.global_position + Vector3.UP, o.global_position + Vector3.UP)
 			o.take_hit(damage * 0.5, &"", true, t.global_position)
 
 

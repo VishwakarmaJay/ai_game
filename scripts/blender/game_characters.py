@@ -8,7 +8,7 @@ ual1, ual2, out = map(os.path.abspath, sys.argv[sys.argv.index("--") + 1:])
 # new name: (library, source clip). "-loop" makes Godot repeat it.
 PLAYER = {"Idle-loop": (1, "Idle_Loop"), "SwordIdle-loop": (1, "Sword_Idle"), "Run-loop": (1, "Sprint_Loop"), "Roll": (1, "Roll"), "Hit": (1, "Hit_Chest"), "Death": (1, "Death01"),
           "SwordA": (2, "Sword_Regular_A"), "SwordB": (2, "Sword_Regular_B"), "SwordC": (2, "Sword_Regular_C"), "SwordCombo": (2, "Sword_Regular_Combo"),
-          "SwordDash": (2, "Sword_Dash"), "Shoot": (1, "Spell_Simple_Shoot"), "Charge-loop": (1, "Spell_Simple_Idle_Loop")}
+          "SwordDash": (2, "Sword_Dash"), "Shoot": (1, "Spell_Simple_Shoot"), "Throw": (2, "OverhandThrow"), "Charge-loop": (1, "Spell_Simple_Idle_Loop")}
 HOLLOW = {"Idle-loop": (2, "Zombie_Idle_Loop"), "Walk-loop": (1, "Jog_Fwd_Loop"), "Scratch": (2, "Zombie_Scratch"),
           "Hit": (1, "Hit_Chest"), "Death": (1, "Death01")}
 sc = bpy.context.scene

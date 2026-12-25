@@ -30,6 +30,7 @@ var _push := Vector3.ZERO
 var _flash := 0.0
 var _combo_left := 0.0
 var _mat := StandardMaterial3D.new()
+var _flames: GPUParticles3D
 
 @onready var body: Node3D = $Body
 @onready var human: Human = $Body/Human
@@ -38,6 +39,9 @@ var _mat := StandardMaterial3D.new()
 
 func _ready() -> void:
 	_mat.roughness = 0.9
+	_flames = Fx.emitter(self, &"fire", &"flame", 0.3)
+	_flames.position = Vector3.UP * 0.9
+	_flames.emitting = false
 	for mesh: MeshInstance3D in human.meshes():
 		mesh.material_override = _mat
 
@@ -68,6 +72,7 @@ func take_hit(damage: float, essence: StringName, light: bool, from: Vector3) ->
 		&"frost":
 			if slow > 0.0 and not light and _no_freeze <= 0.0:
 				frozen = 1.2
+				Fx.ice(get_parent(), global_position, 0.75, 1.0)
 				_no_freeze = 4.0
 			else:
 				slow = 2.5
@@ -88,6 +93,7 @@ func _lose(damage: float, colour: Color, show_number := true) -> void:
 		fell.emit()
 		var tween := create_tween()
 		human.die(1.0)
+		_flames.emitting = false
 		label.visible = false
 		tween.tween_property(body, "scale", Vector3(1.3, 0.02, 1.3), 0.4).set_delay(0.9)
 		tween.tween_callback(queue_free)
@@ -114,6 +120,7 @@ func _physics_process(delta: float) -> void:
 		label.font_size = 18
 		label.text = "|".repeat(ceili(20.0 * health / max_health))
 		_think(delta)
+	_flames.emitting = burn > 0.0
 	human.freeze(frozen > 0.0)
 	_paint()
 
@@ -151,7 +158,7 @@ func _paint() -> void:
 	if slow > 0.0:
 		c = c.lerp(Skill.ESSENCES[&"frost"].colour, 0.4)
 	if burn > 0.0:
-		c = c.lerp(Skill.ESSENCES[&"fire"].colour, 0.5)
+		c = c.lerp(Skill.ESSENCES[&"fire"].colour, 0.3)
 	if _windup > 0.0:
 		c = Color(0.9, 0.12, 0.1)
 	if frozen > 0.0:

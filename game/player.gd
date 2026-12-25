@@ -15,7 +15,7 @@ const BUFFER := 0.15      ## a press this early still counts
 const MOUSE := 0.0025
 const STICK := 3.0
 ## Skill form: [clip, seconds]
-const CLIPS := {&"slash": [&"SwordB", 0.4], &"flurry": [&"SwordCombo", 0.8], &"dash": [&"SwordDash", 0.5], &"bolt": [&"Shoot", 0.35], &"burst": [&"Shoot", 0.5], &"beam": [&"Shoot", 0.8]}
+const CLIPS := {&"slash": [&"SwordB", 0.4], &"flurry": [&"SwordCombo", 0.8], &"dash": [&"SwordDash", 0.5], &"bolt": [&"Shoot", 0.35], &"burst": [&"Throw", 0.5], &"beam": [&"Charge", 0.8]}
 
 var cls := "Swordsman"
 var level := 10
@@ -31,11 +31,14 @@ var _safe_until := 0.0
 var _next_dodge := 0.0
 var _next_attack := 0.0
 var _left_cut := false
+var _steel: StandardMaterial3D
+var _kick := 0.0
 
 @onready var skills: SkillRunner = $SkillRunner
 @onready var body: Node3D = $Body
 @onready var sword: Node3D = $Body/Sword
 @onready var human: Human = $Body/Human
+@onready var camera: Camera3D = $Pivot/Arm/Camera
 @onready var pivot: Node3D = $Pivot
 
 
@@ -43,6 +46,11 @@ func _ready() -> void:
 	skills.player = self
 	$Pivot/Arm.add_excluded_object(get_rid())
 	human.hold_in_right_hand(sword)
+	var blade: MeshInstance3D = sword.get_node("Blade")
+	_steel = blade.get_surface_override_material(0).duplicate()
+	_steel.emission_enabled = true
+	_steel.emission_energy_multiplier = 0.0
+	blade.set_surface_override_material(0, _steel)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -53,6 +61,8 @@ func _unhandled_input(event: InputEvent) -> void:
 func _process(delta: float) -> void:
 	_look(Input.get_vector("look_left", "look_right", "look_up", "look_down") * STICK * delta)
 	pivot.global_position = get_global_transform_interpolated().origin + Vector3.UP * 2.1
+	_kick = maxf(0.0, _kick - delta * 2.5)
+	camera.v_offset = sin(_clock * 71.0) * _kick * _kick * 0.35
 	pivot.rotation = Vector3(_pitch, _yaw, 0)
 
 
@@ -126,7 +136,7 @@ func _attack() -> void:
 	if cls == "Mage":
 		skills.basic_bolt(damage)
 	else:
-		Fx.flash(skills, Fx.sector(2.6, 100.0), Fx.looking(global_position + Vector3.UP, dir), Color.WHITE, 0.15, 0.3)
+		Fx.arc(skills, Fx.looking(global_position + Vector3.UP, dir), 2.6, 100.0, &"", 0.24, 1 if _left_cut else -1)
 		skills._hit(skills._in_cone(global_position, dir, 2.6, 100.0), damage, null)
 
 
@@ -135,12 +145,21 @@ func basic_damage() -> float:
 
 
 ## The body follows the skill. Legs keep running when the player does.
-func animate(form: StringName) -> void:
+func animate(form: StringName, essence: StringName = &"") -> void:
+	if essence and Skill.FORMS[form].cls == "Swordsman":
+		_steel.emission = Fx.LOOKS[essence][1]
+		var glow := create_tween()
+		glow.tween_property(_steel, "emission_energy_multiplier", 0.0, 0.7).from(3.0).set_ease(Tween.EASE_IN)
 	human.act(CLIPS[form][0], CLIPS[form][1], form != &"dash" and _moving())
 
 
 func _moving() -> bool:
 	return SkillRunner._flat(velocity).length() > 1.5
+
+
+## A short camera shake. 0.15 for a cut, 0.5 for a blast.
+func kick(strength: float) -> void:
+	_kick = maxf(_kick, strength)
 
 
 func face(dir: Vector3) -> void:

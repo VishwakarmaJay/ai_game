@@ -16,6 +16,7 @@ var made := {}  ## different recipes tried, for the playtest question
 
 func _ready() -> void:
 	player.died.connect(_on_died)
+	Fx.warm_up(player.skills, START + Vector3(0, -4, -6))
 	craft.player = player
 	craft.crafted.connect(_on_crafted)
 	craft.closed.connect(func() -> void: Input.mouse_mode = Input.MOUSE_MODE_CAPTURED)
@@ -46,6 +47,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	elif event is InputEventMouseButton and event.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+func _exit_tree() -> void:
+	Fx.forget()
 
 
 func near_fire() -> bool:

@@ -26,7 +26,7 @@ The game is built one small, playable phase at a time. There is no fixed total l
 A chapter carries the player through its level range, so level 50 depends on story progress, not on hours of grinding. Levels are given at set points in the story; experience points are added only if testers miss them. A player can start again with a class added later.
 
 ## Phase 0: Arena
-**Status: built 2026-12-25 in `game/`, waiting for playtests.** No story. A first human player and a faceless Hollow replaced the capsules the same day; the arena is still grey. It answers the two biggest risks first.
+**Status: built 2026-12-25 in `game/`, waiting for playtests.** No story. A first human player and a faceless Hollow replaced the capsules the same day, and the grey arena became the night shore of Kareth: the same place scene 1D needs. It answers the two biggest risks first.
 
 | Part | What is built |
 |---|---|
