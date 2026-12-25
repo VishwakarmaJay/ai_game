@@ -6,6 +6,7 @@ signal arrived
 
 const GREY := Color(0.72, 0.72, 0.7)
 
+var title := ""  ## the name over what they say
 var human := Human.new()
 
 var _to := Vector3.INF
@@ -13,7 +14,12 @@ var _pace := 1.4
 var _look := Vector3.INF
 
 
-func _init(model: PackedScene) -> void:
+var _hair: Color
+
+
+func _init(model: PackedScene, p_title := "", hair := GREY) -> void:
+	title = p_title
+	_hair = hair
 	human.model = model
 	human.gaits = [Vector2(1.4, 1.4), Vector2(6.0, 5.665)]
 	human.gait_clips = [&"Walk", &"Jog"]
@@ -26,7 +32,7 @@ func _ready() -> void:
 			var mat := mesh.mesh.surface_get_material(i) as BaseMaterial3D
 			if mat and mat.resource_name.begins_with("hair_"):
 				mat = mat.duplicate()
-				mat.albedo_color = GREY
+				mat.albedo_color = _hair
 				mesh.set_surface_override_material(i, mat)
 
 

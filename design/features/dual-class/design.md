@@ -12,7 +12,7 @@ At level 50 the player swears a second class. They gain its forms and the power 
 5. The choice is permanent in that save, because the story depends on it. Before it, the player can try any class freely in a dream.
 
 ## Slips: a taste before level 50
-At three points the voice takes over the player's hands, using the forms a dead fighter's hands knew. For the next stretch of play they may use one form from a class they pick, then it fades. Every other character insists this cannot happen. It teaches joining early and plants the mystery.
+At three points the voice takes over the player's hands, using the forms the player's own hands learned in another winter. For the next stretch of play they may use one form from a class they pick, then it fades. *"Not mine,"* says the Voice. *"One of the others."* It teaches joining early and plants the mystery.
 
 ## The ten pairs
 

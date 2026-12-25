@@ -1,6 +1,6 @@
 """Build the people of the game: MPFB body, CC0 clothes recoloured as wool and leather, retargeted clips.
-blender -b --factory-startup --python-exit-code 1 -P game_characters.py -- UAL1.glb UAL2.glb out_dir [man|woman|oda|scribe]
-man: player.glb, mage.glb, hollow.glb. woman: player_f.glb, mage_f.glb. oda, scribe: one file each.
+blender -b --factory-startup --python-exit-code 1 -P game_characters.py -- UAL1.glb UAL2.glb out_dir [man|woman|oda|scribe|hanno|nell|berit|joren|signe|ulf]
+man: player.glb, mage.glb, hollow.glb. woman: player_f.glb, mage_f.glb. oda, scribe, hanno, nell, berit, joren, signe, ulf: one file each.
 The player files hold three faces (shape keys Face1 and Face2, skins in out_dir/skins) and four hairstyles (SK_Hair0 to 3), chosen in game/avatar.gd.
 Needs MPFB with the MakeHuman system assets. The clips come from Quaternius' Universal Animation Library 1 and 2 (CC0).
 The source and MPFB's game_engine skeleton share bone names, so rotations and the hip movement are both copied."""
@@ -16,7 +16,13 @@ HAIRS = ["short02", "long01", "ponytail01", "afro01"]
 CAST = {"man": (dict(height=.62, gender=.85, age=.45, muscle=.65, weight=.45), ["young_asian_male/young_lightskinned_male_diffuse3", "young_caucasian_male/young_lightskinned_male_diffuse", "young_african_male/young_darkskinned_male_diffuse"], HAIRS),
         "woman": (dict(height=.66, gender=.08, age=.45, muscle=.6, weight=.45), ["young_asian_female/young_lightskinned_female_diffuse3", "young_caucasian_female/young_lightskinned_female_diffuse", "young_african_female/young_darkskinned_female_diffuse"], HAIRS),
         "oda": (dict(height=.55, gender=.05, age=.86, muscle=.6, weight=.68), ["old_caucasian_female/old_lightskinned_female_diffuse"], ["ponytail01"]),
-        "scribe": (dict(height=.6, gender=.95, age=.84, muscle=.35, weight=.35), ["old_caucasian_male/old_lightskinned_male_diffuse"], ["short04"])}
+        "scribe": (dict(height=.6, gender=.95, age=.84, muscle=.35, weight=.35), ["old_caucasian_male/old_lightskinned_male_diffuse"], ["short04"]),
+        "hanno": (dict(height=.5, gender=1, age=.8, muscle=.5, weight=.72), ["old_african_male/old_darkskinned_male_diffuse"], ["short02"]),
+        "nell": (dict(height=.5, gender=.5, age=.17, muscle=.5, weight=.5), ["young_caucasian_female/young_lightskinned_female_diffuse"], ["ponytail01"]),
+        "berit": (dict(height=.6, gender=.05, age=.66, muscle=.5, weight=.55), ["middleage_caucasian_female/middleage_lightskinned_female_diffuse"], ["ponytail01"]),
+        "joren": (dict(height=.6, gender=.95, age=.64, muscle=.6, weight=.6), ["middleage_asian_male/middleage_lightskinned_male_diffuse2"], ["short04"]),
+        "signe": (dict(height=.68, gender=.08, age=.45, muscle=.5, weight=.4), ["young_african_female/young_darkskinned_female_diffuse"], ["long01"]),
+        "ulf": (dict(height=.55, gender=.95, age=.82, muscle=.4, weight=.3), ["old_asian_male/old_lightskinned_male_diffuse2"], ["short02"])}
 SHAPE, SKINS, HAIR = CAST[WHO]
 # new name: (library, source clip, mirrored). "-loop" makes Godot repeat it. The spells were made for the left hand; ours holds the wand in the right.
 PLAYER = {"Idle-loop": (1, "Idle_Loop"), "SwordIdle-loop": (1, "Sword_Idle"), "WandIdle-loop": (1, "Idle_Torch_Loop", True),
@@ -175,7 +181,13 @@ hero = [body, suit, shoes, eyes, brows, skirt, belt]
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import mage_outfit                            # the Mage: same body and skeleton, own clothes
 LOOKS = {"oda": dict(wool=(.075, .040, .030), trim=(.05, .03, .022), sash=(.05, .032, .02), mantle=(.10, .095, .085), apron=(.21, .185, .145), hood=False),
-         "scribe": dict(wool=(.035, .034, .036), trim=(.13, .02, .018), sash=(.13, .02, .018), hood=True)}
+         "scribe": dict(wool=(.035, .034, .036), trim=(.13, .02, .018), sash=(.13, .02, .018), hood=True),
+         "hanno": dict(wool=(.040, .050, .042), trim=(.07, .055, .035), sash=(.06, .035, .018), mantle=(.075, .06, .045), hood=False),
+         "nell": dict(wool=(.16, .045, .03), trim=(.2, .17, .12), sash=(.07, .04, .025), apron=(.24, .21, .17), hood=False),
+         "berit": dict(wool=(.018, .018, .022), trim=(.03, .03, .033), sash=(.03, .025, .02), mantle=(.03, .03, .036), hood=False),
+         "joren": dict(wool=(.022, .02, .02), trim=(.04, .034, .03), sash=(.05, .03, .02), hood=True),
+         "signe": dict(wool=(.02, .022, .032), trim=(.035, .037, .05), sash=(.03, .03, .04), mantle=(.012, .013, .018), hood=False),
+         "ulf": dict(wool=(.026, .024, .021), trim=(.03, .03, .03), sash=(.02, .016, .014), hood=True)}
 mage = mage_outfit.build(types.SimpleNamespace(**globals()), **LOOKS.get(WHO, {}))
 if WHO in LOOKS: mage += hairs
 for o in hero: o.select_set(True)

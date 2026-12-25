@@ -7,7 +7,7 @@ signal _go_on
 signal _picked(i: int)
 
 const SPEED := 48.0  ## letters per second
-const COLOURS := {"Oda": Color(1.0, 0.8, 0.55), "Scribe": Color(0.75, 0.82, 0.95), "A voice": Color(0.8, 0.66, 1.0)}
+const COLOURS := {"Oda": Color(1.0, 0.8, 0.55), "Scribe": Color(0.75, 0.82, 0.95), "Hanno": Color(0.72, 0.9, 0.7), "Nell": Color(1.0, 0.68, 0.62), "Berit": Color(0.8, 0.8, 0.84), "A voice": Color(0.8, 0.66, 1.0)}
 
 var auto := false  ## for tests: nothing waits, and choices come from `picks`
 var picks: Array[int] = []
@@ -121,6 +121,39 @@ func say(who: String, line: String) -> void:
 	_speaks = true
 	await _go_on
 	_speaks = false
+
+
+## A page in the player's hand, until they go on.
+func read(text: String) -> void:
+	heard.append(text.replace("\n", " "))
+	var paper := PanelContainer.new()
+	var look := StyleBoxFlat.new()
+	look.bg_color = Color(0.83, 0.77, 0.63)
+	look.set_content_margin_all(48)
+	look.shadow_color = Color(0, 0, 0, 0.5)
+	look.shadow_size = 18
+	paper.add_theme_stylebox_override("panel", look)
+	var words := Label.new()
+	words.text = text
+	words.add_theme_font_override("font", NamesWall.script_font())
+	words.add_theme_font_size_override("font_size", 34)
+	words.add_theme_constant_override("line_spacing", 14)
+	words.add_theme_color_override("font_color", Color(0.13, 0.1, 0.12))
+	paper.add_child(words)
+	add_child(paper)
+	paper.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	paper.rotation = -0.02
+	if auto:
+		await get_tree().process_frame
+	else:
+		await get_tree().create_timer(0.6).timeout
+		hint("Click or E: put it away")
+		_line.visible_characters = -1
+		_speaks = true
+		await _go_on
+		_speaks = false
+		hint()
+	paper.queue_free()
 
 
 ## The box goes away: nobody speaks now.

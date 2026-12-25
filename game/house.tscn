@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://room.gd" id="1"]
 [ext_resource type="PackedScene" path="res://assets/chapter1/house.glb" id="2"]
 [ext_resource type="PackedScene" path="res://camp_fire.tscn" id="3"]
+[ext_resource type="Script" path="res://names_wall.gd" id="4"]
 
 [sub_resource type="Environment" id="env"]
 background_mode = 1
@@ -28,6 +29,10 @@ environment = SubResource("env")
 
 [node name="Hearth" parent="." instance=ExtResource("3")]
 transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, -3.02, 0.06, 0)
+
+[node name="Names" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, 1.67, -2.57)
+script = ExtResource("4")
 
 [node name="Candle" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, 1.12, 0.53)

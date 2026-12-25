@@ -1,14 +1,25 @@
 class_name Chapter1
 extends Node3D
-## Chapter 1, The Boat: the four scenes of design/script/01-the-boat.md, one after the other.
+## Chapter 1, The Boat: the scenes of design/script/01-the-boat.md, one after the other.
 ## Each scene is one function that waits for lines, choices and places. SaveGame.now remembers which one runs.
 
 const SHORE := preload("res://shore.tscn")
 const HOUSE := preload("res://house.tscn")
 const OATH := preload("res://oath_house.tscn")
+const STREET := preload("res://street.tscn")
 const HOLLOW := preload("res://hollow.tscn")
 const FIRE := preload("res://camp_fire.tscn")
 const BOAT := preload("res://assets/shore/rowboat.glb")
+const PEOPLE := {
+	"oda": [preload("res://assets/oda.glb"), "Oda", Actor.GREY],
+	"scribe": [preload("res://assets/scribe.glb"), "Scribe", Actor.GREY],
+	"hanno": [preload("res://assets/hanno.glb"), "Hanno", Color(0.85, 0.85, 0.83)],
+	"nell": [preload("res://assets/nell.glb"), "Nell", Color(0.5, 0.2, 0.07)],
+	"berit": [preload("res://assets/berit.glb"), "Berit", Color(0.2, 0.14, 0.1)],
+	"signe": [preload("res://assets/signe.glb"), "Signe", Color(0.03, 0.025, 0.025)],
+	"ulf": [preload("res://assets/ulf.glb"), "Ulf", Actor.GREY],
+	"joren": [preload("res://assets/joren.glb"), "Joren", Color(0.06, 0.055, 0.05)],
+}
 const DOOR := Vector3(-7.4, 0.05, 14.3)  ## of the house, on the shore
 const CLASSES := ["Swordsman", "Knight", "Mage", "Priest", "Archer"]
 const PLAYABLE := [0, 2]
@@ -16,6 +27,7 @@ const OATH_WORDS := ["The sword. Every cut you will ever need is on this page.",
 	"The fire. The same fire as every mage in Kareth. It is enough.", "The ward. Heal what you can. Judge the rest.", "The bow. Strike from far away, and live long."]
 const CANON := {"Swordsman": [&"slash", "The First Cut"], "Mage": [&"bolt", "The First Flame"]}
 const HANDS := {"Swordsman": "A sword. Quick hands. I like quick.", "Mage": "Fire from a book. Let's take it out of the book."}
+const MY_BED := Vector3(0.35, 0, -2.0)
 const PRICES := [&"fire", &"storm", &"frost"]
 
 var story: SaveGame
@@ -40,7 +52,7 @@ func _ready() -> void:
 		SaveGame.now = SaveGame.new()
 	story = SaveGame.now
 	player.avatar = story.avatar
-	player.cls = story.cls if story.scene > 2 else "Swordsman"
+	player.cls = story.cls if story.scene > 3 else "Swordsman"
 	player.level = 1
 	player.armed = false
 	player.show_avatar()
@@ -48,7 +60,7 @@ func _ready() -> void:
 	hud.visible = false
 	talk.fade(1.0, 0.0)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	var scenes: Array[Callable] = [_boat, _house, _oath_house, _shore]
+	var scenes: Array[Callable] = [_boat, _house, _street, _oath_house, _letter, _shore, _wall]
 	while story.scene < scenes.size():
 		if story.scene != 0 or not talk.heard.is_empty():
 			story.store()
@@ -200,13 +212,99 @@ func _house() -> void:
 	_shot(Vector3(1.2, 1.3, 1.5), Vector3(-0.8, 0.85, 0.5), 42.0)
 	talk.hush()
 	await _pause(1.8)
-	await _says(_oda, "You were on the steps of the oath house, on Oath Night. Waiting your turn.")
-	await _says(_oda, "Then the Hollow came out of the fog. That's all anyone saw.")
-	await _says(_oda, "The scribe's still there. You missed your oath. Best not miss it twice.")
+	await _says(_oda, "You went off the harbour wall on Oath Night. In the storm. Before your turn came.")
+	await _says(_oda, "Nobody saw why. You never went near that wall in your life.")
+	await _says(_oda, "The scribe's still up. You missed your oath. Best not miss it twice.")
 	await talk.fade(1.0)
 
 
-## 1C. The player swears, and the page burns black.
+## 1C. Past the player's own mourners to the bell and the first snow.
+func _street() -> void:
+	_go(STREET)
+	_loop("sea", -22.0)
+	_oda = _person("oda")
+	_oda.place(Vector3(0.9, 0, 12.6), Vector3(0.2, 0, 0))
+	var crowd: Array[Actor] = []
+	for one: Array in [["berit", Vector3(-1.7, 0, 3.7)], ["joren", Vector3(-2.7, 0, 4.7)], ["ulf", Vector3(-2.9, 0, 3.0)], ["signe", Vector3(3.4, 0, 5.6)]]:
+		var a := _person(one[0])
+		a.place(one[1], Vector3(0.4, 0, 4.4), &"Idle" if crowd.size() % 2 == 0 else &"Fold")
+		crowd.append(a)
+	var berit := crowd[0]
+	var nell := _person("nell")
+	nell.place(Vector3(3.6, 0, 0.6), Vector3(0, 0, 4))
+	var hanno := _person("hanno")
+	hanno.place(Vector3(-3.45, 0, -10.6), Vector3(-3.6, 0, -11.4))
+	_ring(hanno)
+	player.place(Vector3(0, 0.05, 14.6), Vector3(0, 0, 0))
+	_play()
+	await talk.fade(0.0, 1.2)
+	_oda.walk_to(Vector3(0.75, 0, 4.7), 1.5)
+	await _walk(6.2, Vector3(0, 0.05, 5), "Go with Oda")
+
+	_stage(Vector3(-0.35, 0.05, 5.5), berit.global_position, &"Idle")
+	for a in crowd:
+		a.turn_to(player.global_position)
+	_oda.place(Vector3(0.75, 0, 4.7), berit.global_position)
+	_shot(Vector3(1.5, 1.75, 7.4), Vector3(-1.6, 1.25, 3.6), 46.0)
+	await _pause(1.4)
+	await _says(berit, "I washed your hands. I washed them myself.")
+	await _says(_oda, "Then you know they're clean. Let us past, Berit.")
+	talk.hush()
+	_shot(Vector3(-1.5, 1.5, 6.4), Vector3(1.6, 0.8, 3.0), 50.0)
+	nell.walk_to(Vector3(0.05, 0, 4.75), 3.0)
+	await nell.arrived
+	nell.turn_to(player.global_position)
+	await _says(nell, "Did it hurt?")
+	if await talk.choose(["I don't remember.", "Yes."]) == 0:
+		await _says(nell, "That's good. I'd remember. I remember everything.")
+	else:
+		await _says(nell, "I thought so. You did look cross.")
+	await _says(nell, "There was going to be cake. Is there still cake?")
+	await _says(_oda, "Home, Nell.")
+	nell.walk_to(Vector3(-4.1, 0, 0.9), 2.4)
+
+	for spot: Vector3 in [Vector3(6.05, -0.655, -4.85), Vector3(5.7, -0.435, -5.1), Vector3(5.36, -0.215, -4.87), Vector3(5.0, 0.012, -5.12), Vector3(4.66, 0.012, -4.9), Vector3(4.42, 0.012, -5.1)]:
+		_print(spot)
+	_play()
+	_oda.walk_to(Vector3(3.3, 0, -5.9), 1.6)
+	await _use(Vector3(3.7, 0.05, -4.4), "Follow Oda to the harbour wall", "Look down the steps", 1.4)
+	_stage(Vector3(4.05, 0.05, -3.75), Vector3(5.6, 0, -5), &"Idle")
+	_oda.place(Vector3(3.9, 0, -6.35), Vector3(5.4, 0, -5.0))
+	talk.hush()
+	_shot(Vector3(1.2, 1.9, -4.6), Vector3(6.4, 0.1, -5.05), 52.0)
+	await _pause(2.2)
+	_shot(Vector3(3.35, 1.7, -5.0), Vector3(5.2, -0.1, -5.0), 46.0)
+	_drift(Vector3(3.75, 1.2, -5.0), Vector3(5.1, -0.1, -5.0), 5.0)
+	await _pause(2.6)
+	await talk.say("Oda", "Child's feet. Up out of the water.")
+	await _says(_oda, "Some child playing. Come away from there.")
+
+	_play()
+	_oda.walk_to(Vector3(-1.5, 0, -10.0), 1.6)
+	await _walk(-8.6, Vector3(-1.8, 0.05, -9.6), "Go on to the oath house")
+	_stage(Vector3(-2.35, 0.05, -9.7), hanno.global_position, &"Idle")
+	_oda.place(Vector3(-1.2, 0, -9.9), hanno.global_position)
+	hanno.turn_to(player.global_position)
+	await _says(hanno, "Evening. Don't mind me. You're paid up till tomorrow.")
+	if await talk.choose(["I'm not dead.", "What is that tune?"]) == 0:
+		await _says(hanno, "No. I can see that.")
+		await _says(hanno, "But it was three days' money. I'd have to give some back.")
+	else:
+		await _says(hanno, "Was I humming? I always do.")
+		await _says(hanno, "Couldn't tell you where I had it from.")
+	talk.hush()
+	_snow(Vector3(0, 6.5, -6))
+	_shot(Vector3(1.6, 1.15, -6.6), Vector3(-1.9, 2.7, -11.6), 58.0)
+	await _pause(2.6)
+	await talk.say("Hanno", "There. First snow. Now it's winter.")
+	hanno.turn_to(Vector3(-3.6, 0, -11.4))
+	_play()
+	_oda.walk_to(Vector3(0.7, 0, -11.9), 1.4)
+	await _use(Vector3(-0.5, 0.05, -12.0), "Go to the door of the oath house", "Go in", 1.5)
+	await talk.fade(1.0)
+
+
+## 1D. The player swears, and the page burns black.
 func _oath_house() -> void:
 	_go(OATH)
 	_loop("sea", -34.0)
@@ -261,22 +359,37 @@ func _oath_house() -> void:
 	await talk.caption("Oath sworn: %s.\nCanon skill learned: %s." % [story.cls, CANON[story.cls][1]], 3.4)
 
 
-## 1D. The first Hollow, the voice, the first skill and its name.
-func _shore() -> void:
+## 1E. A letter under the pillow.
+func _letter() -> void:
 	_go(HOUSE)
 	_loop("fire", -24.0)
 	_loop("sea", -26.0)
 	_place.get_node("Candle").visible = false
 	_place.get_node("Evening").light_energy = 0.5
 	player.body.visible = false
-	_stage(Vector3(-2.5, 0.05, 2.0), Vector3.ZERO, &"Idle")
+	_stage(Vector3(1.27, 0.05, -0.7), MY_BED, &"Idle")
 	_shot(Vector3(-0.5, 1.5, 0.3), Vector3(1.45, 0.4, -1.9), 58.0)
 	await talk.fade(0.0, 1.2)
 	_drift(Vector3(-0.1, 1.45, -0.1), Vector3(1.9, 0.45, -1.9), 4.0)
 	await _pause(1.0)
 	await talk.caption("You cannot sleep.", 2.6)
+	player.body.visible = true
+	_play()
+	await _use(Vector3(1.2, 0.05, -1.5), "There is something under your pillow", "Take it out", 1.0)
+	_stage(player.global_position, MY_BED, &"Idle")
+	player.human.act(&"Take", 1.6)
+	_shot(Vector3(1.9, 1.7, -0.6), Vector3(0.6, 0.5, -2.3), 48.0)
+	await _pause(1.2)
+	await talk.read("You will be cold.\nThe third board creaks.\nPlease eat something.\nDo not trust the ice.")
+	_play()
+	await _walk(0.4, Vector3(1.27, 0.05, 2.0), "Go out for some air")
+	_sound("creak", -5.0)
+	await _use(Vector3(1.27, 0.05, 2.0), "Go out for some air", "Go out", 1.0)
 	await talk.fade(1.0)
 
+
+## 1F. The first Hollow, the voice, the first skill and its name.
+func _shore() -> void:
 	_go(SHORE)
 	_night()
 	_loop("sea", -13.0)
@@ -290,12 +403,7 @@ func _shore() -> void:
 	player.skills.slots[0] = Skill.make([canon[0]], &"fire", &"", &"", canon[1])
 	_play()
 	await talk.fade(0.0, 1.2)
-	goal = Vector3(1.0, 0.05, -4.0)
-	talk.hint("Walk down to the ashes of the boat")
-	while player.global_position.z > 1.5:
-		await get_tree().physics_frame
-	goal = Vector3.INF
-	talk.hint()
+	await _walk(1.5, Vector3(1.0, 0.05, -4.0), "Walk down to the ashes of the boat")
 
 	var foe: Hollow = HOLLOW.instantiate()
 	foe.setup(player, 1)
@@ -346,6 +454,64 @@ func _shore() -> void:
 	_drift(Vector3(0.15, 1.3, 1.35), Vector3(-0.7, 0.78, 0.5), 5.0)
 	await _pause(5.0)
 	await talk.fade(1.0, 1.6)
+
+
+## 1G. The name goes into the wall, and the wall is full of names.
+func _wall() -> void:
+	_go(HOUSE)
+	_loop("fire", -22.0)
+	_loop("sea", -28.0)
+	_place.get_node("Candle").visible = false
+	_place.get_node("Evening").light_energy = 0.6
+	var candle := OmniLight3D.new()
+	candle.light_color = Color(1.0, 0.68, 0.38)
+	candle.light_energy = 1.3
+	candle.omni_range = 4.0
+	candle.shadow_enabled = true
+	_place.add_child(candle)
+	candle.position = Vector3(1.75, 1.75, -1.3)
+	var wall: NamesWall = _place.get_node("Names")
+	player.armed = false
+	player.show_avatar()
+	player.body.visible = true
+	player.place(Vector3(0.9, 0.05, 1.2), MY_BED)
+	_play()
+	await talk.fade(0.0, 1.2)
+	await _use(Vector3(1.2, 0.05, -1.7), "Go to your bed. The new name should not get lost", "Scratch the name into the wall", 1.0)
+	_stage(Vector3(1.22, 0.05, -2.05), Vector3(1.3, 0, -3), &"Idle")
+	_shot(Vector3(2.3, 1.75, -0.7), Vector3(1.1, 1.45, -2.6), 50.0)
+	await _pause(0.8)
+	await talk.say("A voice", "Not there. Anywhere but there.")
+	talk.hush()
+	var skill := story.slots[0]
+	player.human.act(&"Take", 1.8)
+	for i in 3:
+		_sound("scratch", -8.0)
+		await _pause(0.5)
+	var mine := wall.scratch(skill.title if skill else "Winter Road")
+	await _pause(0.8)
+	_sound("crumble", -3.0)
+	wall.fall(mine.global_position)
+	Fx.spray(self, wall.global_position + Vector3(0, 0.1, 0.25), &"", &"mist", 22, 1.0)
+	await _pause(0.9)
+	player.body.visible = false
+	_shot(Vector3(0.75, 1.65, -0.6), Vector3(0.5, 1.6, -2.7), 62.0)
+	_drift(Vector3(0.55, 1.65, -1.15), Vector3(0.42, 1.65, -2.7), 7.0)
+	await _pause(4.5)
+	_shot(Vector3(-0.3, 1.25, -1.6), Vector3(-0.2, 1.17, -2.7), 44.0)
+	_drift(Vector3(0.75, 1.25, -1.6), Vector3(0.75, 1.17, -2.7), 5.0)
+	await _pause(4.0)
+	if await talk.choose(["Who wrote these?", "This is my writing."]) == 0:
+		await _pause(2.0)
+		await talk.say("A voice", "Go to sleep.")
+	else:
+		await talk.say("A voice", "I know. Go to sleep.")
+	talk.hush()
+	var to := mine.global_position
+	_shot(to + Vector3(-0.45, 0.05, 1.0), to + Vector3(-0.2, 0, 0), 48.0)
+	_drift(to + Vector3(-0.08, 0.02, 0.62), to + Vector3(-0.03, 0, 0), 4.5)
+	await _pause(5.0)
+	await talk.fade(1.0, 1.8)
 
 
 func _end() -> void:
@@ -475,7 +641,7 @@ func _play() -> void:
 
 
 func _person(called: String) -> Actor:
-	var a := Actor.new({"oda": preload("res://assets/oda.glb"), "scribe": preload("res://assets/scribe.glb")}[called])
+	var a: Actor = Actor.new.callv(PEOPLE[called])
 	_place.add_child(a)
 	return a
 
@@ -486,6 +652,111 @@ func _thing(called: String, at: Vector3) -> Node3D:
 	t.position = at
 	Room.dress(t)
 	return t
+
+
+## Waits until the player has walked past the line at `z`.
+func _walk(z: float, towards: Vector3, task: String) -> void:
+	goal = towards
+	talk.hint(task)
+	var before := player.global_position.z > z
+	while (player.global_position.z > z) == before:
+		await get_tree().physics_frame
+	goal = Vector3.INF
+	talk.hint()
+
+
+## Hanno pulls the rope and hums, as long as the street stands.
+func _ring(hanno: Actor) -> void:
+	var bell: Node3D = preload("res://assets/chapter1/bell.glb").instantiate()
+	_place.add_child(bell)
+	bell.position = Vector3(-3.9, 3.33, -11.4)
+	Room.dress(bell)
+	var strike := _from(bell, "bell", 4.0)
+	_from(hanno, "hum", -10.0).finished.connect(func() -> void: hanno.get_node("hum").play())
+	var pull := bell.create_tween().set_loops()
+	pull.tween_callback(func() -> void:
+		if talk.busy or _wait == hanno.name:
+			return  # he stops pulling while he talks; the bell swings on
+		hanno.human.act(&"Take", 1.6, true, 0.0, 0.3))
+	pull.tween_property(bell, "rotation:z", 0.5, 0.8).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	pull.tween_callback(strike.play)
+	for swing: float in [-0.42, 0.3, -0.2, 0.0]:
+		pull.tween_property(bell, "rotation:z", swing, 1.0).set_trans(Tween.TRANS_SINE)
+
+
+## A sound with a place: quieter from far away.
+func _from(who: Node3D, called: String, volume: float) -> AudioStreamPlayer3D:
+	var p := AudioStreamPlayer3D.new()
+	p.name = called
+	p.stream = load("res://assets/chapter1/%s.wav" % called)
+	p.volume_db = volume
+	p.unit_size = 6.0
+	p.position.y = 1.5 if who is Actor else 0.0
+	who.add_child(p)
+	p.play()
+	return p
+
+
+## The wet print of a small bare foot, coming out of the sea.
+func _print(at: Vector3) -> void:
+	var wet := StandardMaterial3D.new()
+	wet.albedo_color = Color(0.015, 0.018, 0.024, 0.88)
+	wet.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	wet.roughness = 0.08
+	for part: Array in [[Vector3(-0.04, 0.002, 0), Vector3(0.058, 1, 0.038)], [Vector3(0.05, 0.002, 0.004), Vector3(0.05, 1, 0.027)], [Vector3(-0.108, 0.002, 0.018), Vector3(0.014, 1, 0.013)], [Vector3(-0.106, 0.002, -0.012), Vector3(0.011, 1, 0.02)]]:
+		var blot := MeshInstance3D.new()
+		var disc := CylinderMesh.new()
+		disc.top_radius = 1.0
+		disc.bottom_radius = 1.0
+		disc.height = 0.002
+		disc.radial_segments = 16
+		disc.rings = 0
+		blot.mesh = disc
+		blot.material_override = wet
+		blot.scale = part[1]
+		_place.add_child(blot)
+		blot.position = at + part[0]
+
+
+func _snow(at: Vector3) -> void:
+	var snow := GPUParticles3D.new()
+	var way := ParticleProcessMaterial.new()
+	way.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	way.emission_box_extents = Vector3(9, 0.5, 12)
+	way.direction = Vector3(0.25, -1, 0.1)
+	way.spread = 12.0
+	way.initial_velocity_min = 0.7
+	way.initial_velocity_max = 1.3
+	way.gravity = Vector3.ZERO
+	way.turbulence_enabled = true
+	way.turbulence_noise_strength = 0.35
+	way.turbulence_noise_scale = 3.0
+	snow.process_material = way
+	var flake := QuadMesh.new()
+	flake.size = Vector2(0.055, 0.055)
+	var mat := StandardMaterial3D.new()
+	mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.albedo_color = Color(0.75, 0.79, 0.88)
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	var dot := GradientTexture2D.new()
+	dot.width = 32
+	dot.height = 32
+	dot.fill = GradientTexture2D.FILL_RADIAL
+	dot.fill_from = Vector2(0.5, 0.5)
+	dot.fill_to = Vector2(1.0, 0.5)
+	dot.gradient = Gradient.new()
+	dot.gradient.set_color(0, Color.WHITE)
+	dot.gradient.set_color(1, Color(1, 1, 1, 0))
+	mat.albedo_texture = dot
+	flake.material = mat
+	snow.draw_pass_1 = flake
+	snow.amount = 2600
+	snow.lifetime = 8.0
+	snow.preprocess = 5.0
+	snow.visibility_aabb = AABB(Vector3(-10, -9, -13), Vector3(20, 11, 26))
+	_place.add_child(snow)
+	snow.position = at
 
 
 ## Waits until the player stands near `at` and presses the button.
@@ -534,7 +805,10 @@ func _near(shoulder: Node3D, face: Node3D) -> void:
 	var to := _head(face) + Vector3.UP * 0.02
 	var way := SkillRunner._flat(to - from).normalized()
 	_side = -_side
-	_shot(from - way * 0.55 + way.cross(Vector3.UP) * 0.42 * _side + Vector3.UP * 0.16, to, 38.0)
+	if from.y - to.y > 0.3:  # a child: from beside the shoulder, else it is in the way
+		_shot(from + way * 0.1 + way.cross(Vector3.UP) * 0.6 * _side - Vector3.UP * 0.12, to, 46.0)
+	else:
+		_shot(from - way * 0.55 + way.cross(Vector3.UP) * 0.42 * _side + Vector3.UP * 0.16, to, 38.0)
 
 
 ## A line, seen from the side of the one who listens. The camera stays while the same person speaks.
@@ -544,7 +818,7 @@ func _says(who: Actor, line: String) -> void:
 	_wait = who.name
 	if who.human._stand != &"Sit":
 		who.human.act(&"Talk", 2.5, true, 0.0, 0.3)
-	await talk.say("Oda" if who == _oda else "Scribe", line)
+	await talk.say(who.title, line)
 	_wait = ""
 
 

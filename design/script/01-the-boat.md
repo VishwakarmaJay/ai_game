@@ -1,6 +1,6 @@
 # 01 — The Boat
 
-**Act 1 · Level 1 · Draft 1, 2026-12-25** · [Story](../STORY.md) · [Skill crafting](../features/skill-crafting/design.md)
+**Winter fifty-one · Level 1 · Draft 2, 2026-12-25** · [Story](../STORY.md) · [Skill crafting](../features/skill-crafting/design.md)
 
 Variables: `{player_name}`, `first_class` (swordsman, knight, mage, priest, archer), `{canon_skill}`, `first_price`, `{skill_name}`.
 Lines in `[brackets]` are stage directions or conditions. YOU lines are player choices.
@@ -46,13 +46,50 @@ YOU (each option once; then "Eat."):
    ODA (gruff): Waste not.
 3. "Eat."
 
-ODA (quiet): You were on the steps of the oath house, on Oath Night. Waiting your turn.
-ODA: Then the Hollow came out of the fog. That's all anyone saw.
-ODA (blunt): The scribe's still there. You missed your oath. Best not miss it twice.
+ODA (quiet): You went off the harbour wall on Oath Night. In the storm. Before your turn came.
+ODA (frowning): Nobody saw why. You never went near that wall in your life.
+ODA (blunt): The scribe's still up. You missed your oath. Best not miss it twice.
 
 ---
 
-## 1C. The oath house
+## 1C. The street
+*Harbour street. Evening. A bell, slow and near.*
+
+[Neighbours in dark wool stand along the houses. They have come from a funeral. They stop talking.]
+
+BERIT (very still): I washed your hands. I washed them myself.
+ODA (walking on): Then you know they're clean. Let us past, Berit.
+
+[A small girl runs up and stops too close.]
+NELL (loud): Did it hurt?
+YOU:
+1. "I don't remember."
+   NELL (pleased): That's good. I'd remember. I remember everything.
+2. "Yes."
+   NELL (nodding): I thought so. You did look cross.
+NELL (hopeful): There was going to be cake. Is there still cake?
+ODA: Home, Nell.
+
+[The harbour wall. Steps go down to the black water. The player looks at them.]
+[Wet footprints come up the steps and stop at the top. They are small.]
+ODA (slowly): Child's feet. Up out of the water.
+ODA (letting it go): Some child playing. Come away from there.
+
+[Beside the oath house stands a bell in a wooden frame. An old man pulls the rope, humming.]
+HANNO (friendly): Evening. Don't mind me. You're paid up till tomorrow.
+YOU:
+1. "I'm not dead."
+   HANNO: No. I can see that.
+   HANNO (worried): But it was three days' money. I'd have to give some back.
+2. "What is that tune?"
+   HANNO (surprised): Was I humming? I always do.
+   HANNO: Couldn't tell you where I had it from.
+[It begins to snow.]
+HANNO (looking up): There. First snow. Now it's winter.
+
+---
+
+## 1D. The oath house
 *The square by the harbour. Late evening. Five pages lie on a stone table.*
 
 SCRIBE (tired, exact): Name.
@@ -78,55 +115,82 @@ SCRIBE (after a pause, careful): It holds. It is done. Go home, {player_name}.
 
 ---
 
-## 1D. The shore
+## 1E. The letter
+*The house. Night. The fire is low.*
+
+[The player cannot sleep. Oda is snoring. The other bed is empty. There is paper under the pillow.]
+[A letter, in a child's very neat hand:]
+LETTER: You will be cold. The third board creaks. Please eat something. Do not trust the ice.
+[There is no name. The player gets up and crosses the floor. The third board creaks.]
+
+---
+
+## 1F. The shore
 *The shingle below the house. Night. Thick fog. The boat's ashes at the tideline.*
 
-[The player cannot sleep. Oda is snoring. The other bed is empty. Player control returns on the shore.]
+[Player control returns on the shore.]
 [A shape steps out of the fog. It has no face. There is a fresh burn on its forearm, half seen. It walks towards the player and does not stop.]
 [Tutorial prompt: use {canon_skill}.]
 [The first use lands. The Hollow staggers, and keeps walking.]
 [The second use gutters out: a thin flicker, then nothing. The Hollow is close.]
 
-MURMUR (urgent, close): Not like that. Give it to me.
+VOICE (urgent, close): Not like that. Give it to me.
 [The Hollow's next step hangs in the air.]
 [A reduced crafting screen opens: the forms of `first_class`, then one memory.]
-MURMUR (quick): Pick a shape. The one your hands know.
+VOICE (quick): Pick a shape. The one your hands know.
 
-[if first_class == swordsman] MURMUR (pleased): A sword. Quick hands. I like quick.
-[if first_class == knight] MURMUR (dry): Shield first. Sensible. One of us should be.
-[if first_class == mage] MURMUR (eager): Fire from a book. Let's take it out of the book.
-[if first_class == priest] MURMUR (warm): A healer. Lovely. Heal us, then.
-[if first_class == archer] MURMUR (relieved): From over there. Yes. Far is good. Far is very good.
+[if first_class == swordsman] VOICE (pleased): A sword. Quick hands. I like quick.
+[if first_class == knight] VOICE (dry): Shield first. Sensible. One of us should be.
+[if first_class == mage] VOICE (eager): Fire from a book. Let's take it out of the book.
+[if first_class == priest] VOICE (warm): A healer. Lovely. Heal us, then.
+[if first_class == archer] VOICE (relieved): From over there. Yes. Far is good. Far is very good.
 
-MURMUR (quieter): Now what it's made of. That costs. Everything does. Give me something small you remember.
+VOICE (quieter): Now what it's made of. That costs. Everything does. Give me something small you remember.
 
 YOU (sets `first_price`, which also sets the element):
 1. "The smell of the soup." [Fire]
-   MURMUR (sorry): She'll make more.
+   VOICE (sorry): She'll make more.
 2. "The sound of the bells." [Storm]
-   MURMUR: Kareth has plenty of bells.
+   VOICE: Kareth has plenty of bells.
 3. "The cold of the sea." [Frost]
-   MURMUR: Nobody will miss that one.
+   VOICE: Nobody will miss that one.
 
 [The memory goes. A small blank where it was.]
-MURMUR (fast, frightened, almost laughing): Good. Lovely. Now you swing.
+VOICE (fast, frightened, almost laughing): Good. Lovely. Now you swing.
 
 [Time returns. The player uses the new skill. The Hollow comes apart like fog in wind.]
 [Something pale is left on the stones.]
 
-MURMUR (breathless): We did that. You did that. It needs a name.
+VOICE (breathless): We did that. You did that. It needs a name.
 [Naming prompt. Sets `{skill_name}`.]
-MURMUR (trying it out): {skill_name}.
-MURMUR (warm): Good. Say it like you mean it. Names stay.
+VOICE (trying it out): {skill_name}.
+VOICE (warm): Good. Say it like you mean it. Names stay.
 
 YOU:
 1. "Who are you?"
-   MURMUR (too quickly): Someone on your side. Ask me something easier.
+   VOICE (too quickly): Someone on your side. Ask me something easier.
 2. "Will it come back?"
-   MURMUR (unsure): I don't know. We'll be ready.
+   VOICE (unsure): I don't know. We'll be ready.
 
-MURMUR (gentle): Go home. She'll have kept a plate for you.
+VOICE (gentle): Go home. She'll have kept a plate for you.
 
 [Inside, on the table: a plate under a cloth. Beside it, a second one.]
 
-**End of scene.**
+---
+
+## 1G. The wall
+*The house. Later. The player stands at the bed with a nail.*
+
+[Prompt: scratch the name into the wall.]
+VOICE (too fast): Not there. Anywhere but there.
+[The player scratches the first stroke. A crack runs up the plaster, and a piece as big as a door falls away.]
+[Behind it the wall is covered with names. Skill names, hundreds, over and under each other. All in the same hand.]
+[Below them, fifty tally marks, in fives.]
+YOU:
+1. "Who wrote these?"
+   VOICE (after a long time): Go to sleep.
+2. "This is my writing."
+   VOICE (very quiet): I know. Go to sleep.
+[The last thing in view is {skill_name}, white and new, in the same hand as all the others.]
+
+**End of chapter 1.**

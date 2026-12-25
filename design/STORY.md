@@ -1,131 +1,215 @@
-# Twicesworn — Story
+# Twicesworn — The Same Winter
 
-**Updated:** 2026-12-25 · Proposal · [GDD](GDD.md) · Contains every secret of the game
+**Updated:** 2026-12-25 · Approved 2026-12-25 · [GDD](GDD.md) · [Phases](PHASES.md) · Contains every secret of the game
 
 ## In one line
-You are the only fighter who can create new skills, because you are not alone in your own body.
+A town has lived the same winter fifty times, and the person who will not let spring come is you.
 
 ## What it is about
-What do we owe the people who paid for us, and can we be remembered without being kept?
+How long may you hold on to someone, when other people are paying for it?
 
-## The world
-Kareth is a cold coast of cliffs, ferries and bells. Everyone who fights swears an **oath** to a class. The oath is cut into the body with a page of the **Canon**, one great book holding every permitted skill. All swordsmen know the same cuts. All mages know the same fire. To make a new skill is a crime.
+## The story in short
+You wake in a funeral boat in the cold town of Kareth. On your wall are the names of skills, scratched in your own handwriting. A stranger leaves you letters. A hunter named Maren wants you dead, and cries about it. A voice in your head teaches you to fight and dodges your questions.
 
-The Canon is fading. Every year the fire burns lower. And from the fog come the **Hollow**: shapes with no faces, which walk towards anyone who carries an oath.
+Then the first day of spring comes, and you wake in the funeral boat again. Only this time no bell rings, and nobody remembers that there was ever a bell-ringer.
 
-## The rules of making
-1. A new skill must be paid for once, with something remembered. After that it can be reshaped freely.
-2. A small making costs a small memory, and **the payer** forgets it: the smell of a kitchen, the name of a dog. An **essence**, a memory left by one of Kareth's ordinary dead, can pay instead.
-3. A great making costs a great memory, and **everyone except the payer** forgets it. If the payer is also the price, nobody is left who remembers. If the offer is too small, the making takes whatever is nearest.
-4. A forgotten name slides off anyone who hears it; by morning it is gone. Only a returned Echo or a great making makes it stay. A forgotten soul can always hold a forgotten name.
-5. A **gift** can pay in place of a price, and works the other way round: the giver loses it, and everyone else keeps it. A given skill works for whoever receives it, trained or not.
-6. A fighting skill needs the trained forms of a class. Since the ban, only an **oath** gives them. The oath also opens the Canon's finished skills and closes one soul to making, so no fighter can make. A body holds only one such seal.
-7. Only a soul that no seal is holding can swear. That is why nobody swears twice.
-8. A soul can be torn out of its body, leaving the seal behind. This is not a making. Anyone could do it, and it costs them the body.
+Your little brother, Tam, went through the ice on the first day of spring, fifty winters ago. You made the winter start again rather than lose him. Each time it turns, it takes one person from the town. You have forgotten him. He has never forgotten you. He writes the letters.
 
-## What a Hollow is
-A Hollow is the shape left when a person is forgotten and their soul is somewhere else. It walks towards its soul. It picks up memories of Kareth's dead on the way, trying to fill its empty face, and drops them when it is struck down: these are the essences. Striking a Hollow down scatters the shape for a while. It does not kill the person, and only being remembered sets them free.
+## The rules of the winter
+1. **It turns.** The winter runs from the funeral boat to the first morning of spring. Then it goes back to the boat, and everyone forgets it.
+2. **It has a price.** The first turn took Tam out of everyone's memory, yours too. Each later turn takes one living person. They are forgotten, and they become a **Hollow**: a shape with no face that walks towards anyone it once knew.
+3. **Made things stay.** Whatever is made by hand and paid for with a memory survives the turn. That is why your skills stay in your hands and their names stay on your wall.
+4. **Things keep what people lose.** A bed, a bowl or a coat stays where it was, even when nobody knows whose it is.
+5. **Tam is outside it.** The winter was made for him, so it cannot touch him. He is still eleven, and he remembers all fifty.
+6. **If the maker is dead when it turns, it takes nobody.** It still turns.
+7. **Only the maker can end it**, by standing on the ice on the last night and letting the morning come. Then time goes on from the moment it stopped. Everyone wakes where they are standing, except Tam: he goes back to the water where he fell. Everyone the winter took comes home.
+8. **The maker can hold it.** If the maker feels the turn coming, they can hold the last night still for a while. It hurts, and it takes strength.
+9. **An oath gives a class and closes making.** A page of the **Canon**, the scribe's book of finished skills, is burned into the arm. The page closes the hands it burns. It cannot close hands that are already sworn: then it burns black.
 
 ## The people
 
 | Who | Wants | Hides | How they speak |
 |---|---|---|---|
 | **You** | To know who you were | Nothing. You are the secret | Few words; the player's choices |
-| **The Murmur**, the voice in your head | To keep you alive | It does not know its own name, and is afraid to ask | Quick, warm, jokes when frightened |
-| **Sael Voss**, Keeper of the Canon | To stop anyone ever making again | She is the only person who remembers the city of Ansel. She never swore: there is no mark on her arm | Calm, exact, never raises her voice |
-| **Oda Marr**, ferrywoman | Someone to cook for | She sets a second plate and cannot say why | Blunt; kind through food |
-| **Tobin Reck**, knight of the Canon | To be a good man under orders | His oath is almost dead, and he is terrified | Formal, until he laughs |
+| **The Voice** | To keep Tam alive | It is you, from winter fifty. It reached the ice, could not do it, and let the winter turn | Quick, warm, jokes when frightened |
+| **Tam** | To see one spring | That he is the reason | A child who has read every book in the lighthouse twice |
+| **Maren Holt**, hunter | To save one person each winter | That killing you is how she does it. She pays for her memory by giving up others, and no longer knows that you were her best friend | Short, tired, polite |
+| **Oda Marr**, who keeps your house | Someone to cook for | She sets a second plate and cannot say why | Blunt; kind through food |
+| **Perrin Ault**, the scribe | Correct books | His register gets thinner and he has told nobody | Exact, worried |
+| **Hanno**, the bell-ringer | A warm drink | Nothing | Hums, always the same tune. He learned it from Tam |
+| **Nell**, eight years old | A turn at everything | Nothing | Loud |
 
 ## What really happened (hidden)
-**Forty years ago**, Sael Voss made a skill to bring her dying daughter back. What she offered was too small, so the making took what was nearest: the whole city of Ansel, its people and its name. They did not die. They were forgotten, and their shapes became the Hollow. Her daughter was in the city.
+**Oath Night, before the first winter.** A storm. Tam slipped from the harbour wall. You went in after him and pushed him up to the steps. He lived. You were pulled out cold and did not wake for three days. They gave you a funeral boat, and you woke in it. That part is simply true, and it is where every winter begins.
 
-Their souls, with every skill they knew, stayed caught inside Voss's making. She could not undo it, so she reshaped it into a book: the Canon. She had every new fighter sealed with it, and banned making. She tried to tell people about Ansel. By morning they had always forgotten. She truly believes she is preventing a second Ansel. But the Canon burns those people each time one of its finished skills is used. It is fading because they are nearly used up. The Hollow follow the oaths because their souls are on the other end. Skills you make yourself burn nobody.
+**The first morning of spring.** The ice cracked. Tam was on it. You went in after him again, and this time he was not breathing. You had missed your oath, so nothing had closed your hands. You made the only thing you have ever made without a name: *not yet.*
 
-**Three nights before the game begins**, twins went to Oath Night. One had sworn already. The other, you, was still waiting. The Hollow came, and you died on the steps. Your twin tore their own soul free, leaving the seal behind, and did a great making with no training. They paid with everything they were. Your breath came back slowly, too late to stop the funeral. The whole world forgot that your twin had ever lived, and so did you.
+You paid with the best thing you had, which was him. By the time the snow was falling again, you did not know why you were crying.
 
-Their soul is the Murmur. When you swear your oath, it closes **one** soul. The other is free. That is why you can make skills: your hands swing, and the Murmur makes.
+**Since then.** You have sworn an oath in almost every winter, and not always the same one. Those other selves are worn into your hands. Maren, who saw you do it, found that she could hold on to what she knew by burning words into her arms and paying with other memories. She can, because she is a hunter and never swore an oath. In the winters when she kills you, nobody is taken. Last winter she waited one day too long. The winter took her sister, Linnet.
 
-Their empty body got up from the steps and walked into the fog. It is a Hollow now, the only one with an oath mark on its arm, and it is looking for its soul. It is the first Hollow you fight.
+**Linnet is the first Hollow you fight.** She had just sworn, so the burn on her arm is new.
 
-## Act 1: The Boat (levels 1 to 15)
-You wake in a burning funeral boat. Oda Marr pulls you out. She lives in your house and calls you by your name. There are two beds. She says the second was always there.
+---
 
-You swear an oath and choose your class. The page burns black. That night a Hollow corners you, your Canon skill gutters out, and a voice says: *"Not like that. Give it to me. Now you swing."* You carry no essence yet, so you pay with a small memory of your own. You make your first skill, and you name it. The game keeps that name, whatever you change later.
+# Winter fifty-one
 
-Tobin Reck is sent to arrest you. Instead he sees your skill outshine his own. At level 15 the Murmur takes your hands for the first time. It borrows the forms that a dead fighter's hands knew, and you choose whose, so you fight as a class you never swore. *"Not mine,"* it says afterwards, and cannot explain why it said it.
+## Chapter 1: The Boat (levels 1 to 5)
+**You want:** to know what happened to you. **In the way:** nobody saw. **Turn:** you are not alone in your head.
 
-**Turn:** you make a skill in front of a crowd. By morning, children are playing at it in the street and using the name you gave it. The Canon puts a price on your head.
+| Scene | What happens |
+|---|---|
+| 1A The boat | You wake in fire. Bells. Oda pulls you out. **Built** |
+| 1B The house | Two beds, two bowls. *"I always do two. Don't ask me why."* **Built; Oda's last three lines change:** you went off the harbour wall on Oath Night, in the storm, and nobody saw why |
+| 1C The street | The first snow falls. You walk past your own mourners. Nell asks if it hurt. On the harbour steps there are small wet footprints that nobody can explain. Hanno will not stop ringing: he was paid for three days. He hums, always the same tune |
+| 1D The oath | You choose a class. The page burns black. **Built** |
+| 1E The first letter | Under your pillow: *"You will be cold. The third board creaks. Please eat something. Do not trust the ice."* No name. Child's writing, very neat |
+| 1F The shore | The first Hollow, the Voice, the first skill, the first name. **Built** |
+| 1G The wall | You go to scratch the new name into the wall over your bed. The plaster breaks. Behind it there are already hundreds, all in your hand, and fifty tally marks. *"Go to sleep,"* says the Voice |
 
-## Act 2: The Echoes (levels 15 to 49)
-To hide from the Canon and to grow, you search for **Echoes**, strong memories left by the forgotten. Each one is a small story. Each gives a choice:
-- **Use it** and gain a rare twist. The memory is spent.
-- **Return it** to someone who should have had it. You gain nothing but their face.
+## Chapter 2: The Hunter (levels 5 to 15)
+**You want:** to learn who wrote on the wall. **In the way:** someone is trying to kill you. **Turn:** she knows you better than you do.
 
-One is a lullaby. The old man who should know it has hummed three wrong notes for forty years.
+| Scene | What happens |
+|---|---|
+| 2A Practice | At the camp fire, the Voice teaches twists and drawbacks. It knows your habits too well |
+| 2B An arrow | Maren attacks in the market. She says sorry first. You get away |
+| 2C The register | Perrin shows you a book with room for four hundred names, and three hundred and sixty-nine in it. *"I do not leave gaps."* |
+| 2D Supper | Maren comes to the house. Oda, who knows her, makes her eat. Maren stares at the second plate and has to leave the table |
+| 2E The shingle | She fights you properly. You are losing. The Voice takes your hands and you fight as another class. *"Not mine,"* it says. *"One of the others."* It will not explain |
+| 2F Her arm | She falls. Her arms are covered in small burnt words. One line is newer than the rest: *Linnet. Do not wait again* |
 
-You learn that the Hollow are people. From then on the Murmur stops joking in fights, and says a name you have found when a Hollow falls. Tobin's oath goes out in the middle of a battle. He picks up a plain shield and stays. To save him, the Murmur takes your hands a second time (level 30).
+**Last beat:** the second letter. *"Please be kind to her. She is right, but do not let her."*
 
-You reach the place where Ansel stood. There is only a harbour with no town. The Hollow stand there in hundreds, and the third slip (level 40) gets you through them. This time the Murmur says: *"Closer."* Voss is waiting, alone, with flowers. She does not attack. She tells you about the city, as she has told others, expecting you to forget by morning. You do not: the Murmur, a forgotten soul, holds the name for you. Nobody has ever remembered before. Then she asks you to stop making. She is not wrong to ask.
+## Chapter 3: The First Thaw (levels 15 to 25)
+**You want:** to catch the person who writes the letters. **In the way:** the winter is ending, and the Hollow gather. **Turn:** spring.
 
-## The second oath (level 50)
-You return to the steps of Oath Night. The Murmur goes silent, for the first time in the game. The screen offers you the other four classes.
+| Scene | What happens |
+|---|---|
+| 3A The light | A lamp burns in the lighthouse beyond the ice. The town says it has been empty for years. The Voice says: leave it |
+| 3B The tune | A Hollow in the reeds hums Hanno's tune. When Hanno hums back, it stops walking. He weeps and does not know why |
+| 3C The feast | The last night of winter. Everyone dances. The children play at your skill and shout its name. It is the happiest hour in the game. Hanno reaches for the bell rope and his hand misses it. He laughs it off. In your pocket is a third letter: *"Dance for a bit. I can see the lights from here."* So the writer can see the square |
+| 3D The warning | Maren finds you in the crowd. She has one arrow and a clear shot. She looks at the dancers. *"One of them, then,"* she says, and cannot do it |
+| 3E Morning | Ice cracks. You run after a small figure with a lamp, out towards the ice. The snow begins to fall **upwards**. You throw out your hands without knowing why, and for one breath it all stops. Then it slips |
 
-You choose. The Murmur says:
+**Last beat:** you wake in fire. Oda pulls you out. **There is no bell.** You ask for Hanno. *"Who?"* says Oda. (If you paid for your first skill with the sound of the bells, you miss his humming instead.)
 
-> *"You're not choosing. You're remembering."*
+---
 
-The class you pick is what your twin **was**. The page that sealed them is a soul of Ansel, and a forgotten soul can hold a forgotten name: it remembers whom it marked. The first memory comes back, played in that class: the Hollow on the steps, your own body on the ground, and the hands you now see from inside, making the one thing that could not be made. Then a face, which is yours, with small differences.
+# Winter fifty-two
 
-They say their name. Then they swear. The Murmur is the one soul in Kareth that can: held by no seal, in a body that already has one, so the second oath gives its forms and closes nothing. You can still make. No one in Kareth has ever been **twicesworn**.
+## Chapter 4: No Bell (levels 25 to 30)
+**You want:** Hanno back. **In the way:** nobody believes he existed. **Turn:** the hunter has been saving people.
 
-> *"Of course there were two plates."* — Oda Marr
+| Scene | What happens |
+|---|---|
+| 4A Again | Scenes you have played, a little wrong. You know the lines before they are said. The Voice kept the memory for you. *"I never had anyone to keep it for."* |
+| 4B The bell tower | Dust, a rope worn smooth by hands, a cup still on the sill. A Hollow is standing under the bell, humming |
+| 4C His name | You say *"Hanno."* He stops. For a breath he has a face, and then it fades again. So the Hollow are people, and a name alone cannot bring them back |
+| 4D The truth from Maren | You go to her and ask. She tells you the price: one person at every thaw. The words on her arm say *Kill them before the thaw and nobody is taken.* She burned away the reason why. It has worked nineteen times, and none of those people know. Only spring brings the others home, she says, and spring never stays |
+| 4E Together | A great crowd of Hollow comes up from the harbour. You and Maren hold the bridge. The Voice takes your hands to save her |
+| 4F The skate | First keepsake: one child's skate, on Maren's own shelf. She has never known why she keeps it |
 
-## Act 3: The Open Book (levels 50 to 60)
-The Canon has days left. When it ends, every oath goes out at once, and the last people of Ansel are gone for ever. Voss plans one more great making, **to fill the Canon again**. The price will be another city: this one.
+**Last beat:** you ask her why it has to be you. *"I knew once,"* says Maren. *"I gave that one away. I must have thought it was better not to know."* The Voice, for once, has no joke. The player should suspect the answer now. Chapter 5 is about **why**.
 
-The only answer is a great making of your own, **to give Ansel back its name**, so that its people are remembered and their souls go home.
+## Chapter 5: The Lighthouse (levels 30 to 40)
+**You want:** to know why it has to be you. **In the way:** two miles of ice, and a Voice that has started to lie. **Turn:** you did it for a boy you do not remember.
 
-You fight up through the Canon's tower with joined skills. At the top, Voss has begun. She fights you with the oldest pages of the book, which obey their Keeper without an oath, and you break the making before it can finish. She is not evil at the end; she is tired. She asks what you are willing to pay for Ansel, since someone must.
+| Scene | What happens |
+|---|---|
+| 5A The slate | Second keepsake: a school slate in Perrin's office, with a name rubbed out |
+| 5B The whistle | Third keepsake: Nell has a tin whistle that she says "came with the house" |
+| 5C The wrong road | The Voice leads you across the ice, into a trap of thin ice and Hollow. You survive it by using another self. *"You did that on purpose,"* you say. It does not answer |
+| 5D The lamp | A small room. Fifty-one winters of drawings, and you are in all of them. A boy puts the kettle on. *"You take it with honey,"* he says |
+| 5E Tam | He tells it simply. He is not sad about it until he sees that you do not remember him. He has had this talk eleven times. When spring comes, he will be back under the ice, wherever he is standing now. He used to walk to the house by night and leave the letters. He stopped knocking, because each time you learned the truth, you let the winter turn |
+| 5F The Voice | It stops pretending. *"I got this far. I stood on the ice, and I looked at him. You'd have done it too. Every one of us who got this far did."* |
 
-Whatever you choose, the Canon closes. Its finished skills and its seals end. What a body has been trained to do, it keeps.
+**Last beat:** Tam walks you to the door. *"I would like it to be spring, please,"* he says. *"You always say you'll think about it."*
+
+## Chapter 6: Two Winters (levels 40 to 50)
+**You want:** another way. **In the way:** there are ten days left, and the winter has begun to choose. **Turn:** you become both.
+
+| Scene | What happens |
+|---|---|
+| 6A Ten days | People grow faint before they are taken. Oda reaches for a cup and her hand misses it. It is going to be Oda |
+| 6B Looking | You look for a way out, and each lead that fails costs a day and a little more of Oda: Perrin's oldest books, the drowned chapel, every self in your hands. In a dream, five pairs of hands show you how two forms become one |
+| 6C The bowl | Fourth keepsake: the second bowl. There is a chip in it, the size of a small boy's tooth |
+| 6D The offer | Maren comes with her bow on her back. If she kills you tonight, Oda lives. She asks you, this time. She remembers now that you were her friend, or she does not: it depends on the skate |
+| 6E The steps | You go to the oath house instead, on the last night. Ice cracks. The winter starts to turn, and you **hold it**. Two winters stand on the same steps. In the other one, someone is waiting, with your face |
+| 6F The second oath | It has a class you did not choose. You choose it now. *"You're not choosing,"* says the Voice. *"You're remembering."* You play the end of its winter: the ice, the boy, *one more*. Then it holds out its hands, and you take them |
+
+**Last beat:** the snow hangs in the air. It is still the last night, and it will be until you decide. Out on the ice, something stands up.
+
+---
+
+# The last night
+
+## Chapter 7: The First Day of Spring (levels 50 to 60)
+**You want:** to reach the ice. **In the way:** the one who said *not yet*. **Turn:** yours to make.
+
+| Scene | What happens |
+|---|---|
+| 7A The held night | Kareth between two winters. Streets from both, half and half. Everyone the winter took is walking towards the harbour |
+| 7B The way down | You fight through with joined skills. Maren covers you from the roofs. You say the names you know, and each of them stops and turns to look at the sea |
+| 7C The First | On the ice stands the self who made the winter. No mark, no class, no face. It is the part you paid with: everything you felt about Tam. It uses **your own skills**, by name |
+| 7D What it was | It does not die. It kneels. When you touch it, you get him back: the harbour wall, the board that creaks, the tooth in the bowl. You remember your brother one minute before you must choose |
+| 7E Tam | He has walked out with his lamp. *"Hello,"* he says. *"Oh. It's really you this time."* |
+| 7F The choice | The ice is ready to crack |
 
 ## Endings
-**1. Two Plates.** The Murmur pays with itself. The people of Ansel are remembered and set free. Your hands still know both classes, but they no longer join, and you do not know why that makes you sad. Oda still lays two plates. Now neither of you can say who the second is for.
 
-**2. Your Turn.** You pay with yourself. Ansel is remembered. Your twin wakes in the body, and everyone who knew you now knows only them. If you start again, it is an ordinary new game with one change: the voice in your head now sounds like you. Nobody explains it.
+**1. Spring.** You let the morning come. Tam goes where he was going. The town wakes and everyone comes home: Hanno, Linnet, all of them. And they remember him. The whole town knows the name of the boy they lost. Hanno rings the bell for three days, and nobody has to pay him. You have a second bed in your house, and you know whose it is.
 
-**3. The Gift.** Only if you returned every Echo. No person is the price. The families you visited already hold the missing pieces of Ansel, and they say its name aloud. A great making can carry it to everyone, and a gift can pay for it (rule 5). You give away **every skill you ever made**, your whole book. You lose all of it, and everyone else keeps it. Ansel is remembered, anyone may make, and you both stay.
+**2. One More Winter.** You take his hand and walk him back to the lamp. The snow falls upwards. You wake in fire, and **nobody comes**. You climb out alone. The kitchen is cold and there is one bowl on the table. A new game begins with your own skill names on the wall, and without Oda.
 
-Your skill book is empty. You walk out through the city and hear a child shout the name of the first skill you ever made, and it answers.
+**3. Many Hands.** Only if you gave all four keepsakes back. Oda, Maren, Perrin and Nell each got a piece of the boy, and they have come out on the ice with ropes and lamps. Last time you were alone, and too slow. Morning comes. The ice breaks. He goes under, and so do you, and **this time there is someone holding the other end of the rope.** To hold it together long enough, you give up everything you ever made. Your hands are empty, the wall is smooth, and the Voice is quiet.
 
-## Why story and play fit together
+It takes a long time. Then a boy coughs.
+
+The last scene is a table with two bowls, both used. *"Third board creaks,"* he tells you, as if you did not know.
+
+---
+
+## The four keepsakes
+Each one can be **given back**, or **used** for a rare twist.
+
+| Chapter | Thing | Give it to | What they get back |
+|---|---|---|---|
+| 4 | A skate | Maren | Teaching two children to skate: Tam, and you |
+| 5 | A slate | Perrin | The worst speller he ever taught |
+| 5 | A tin whistle | Nell | Her friend |
+| 6 | A bowl | Oda | The second plate |
+
+## Why story and play fit
 
 | In play | In the story |
 |---|---|
-| Crafting tutorial | The Murmur teaching you |
-| Essences pay for skills | The memories of the dead pay, so you do not have to |
-| Slips at 15, 30 and 40 | Your twin trying on other hands, looking for their own |
-| Choosing a second class | Deciding who your twin was |
-| Naming skills | What survives you |
-| Your finished skill book | What you give away in the best ending |
+| Naming a skill | The only thing you can carry through a winter |
+| Fighting as another class at levels 15, 30 and 40 | The people you were in other winters |
+| The second class at level 50 | Who you were in winter fifty |
+| The final boss uses your own skills | It is you |
+| New game after ending 2 | The next winter |
+| The same places again | The same winter, with someone missing |
 
 ## Contradiction check
-- **Why can only you make?** An oath closes one soul; you carry two.
-- **Why could the twin make after swearing?** They tore their soul free first (rule 8), and the seal stayed on the body. *(To show on screen at level 50.)*
-- **Why does the second oath not end making?** A body holds one seal, and yours is taken (rule 6).
-- **Is the player as guilty as Voss?** No. Essences come from the ordinary dead, and made skills burn nobody. Only using up an Echo spends a person of Ansel, and that is an open choice.
-- **How can Voss still make?** She never swore, and she learned her forms before the ban.
-- **Why does the page burn black?** It tries to close two souls and can hold only one.
-- **Why did a life cost Voss a city and the twin only themselves?** The twin offered everything. Voss offered too little (rule 3).
-- **Why has nobody believed Voss?** They forget by morning (rule 4).
-- **Why are later skills free?** The first skill made with an essence, or with a memory of your own, spends that memory. Later ones reshape that same making (rule 1).
-- **How can slips use several classes if the twin had one?** Slips borrow from dead fighters. Only the second oath is the twin's own.
-- **Why does Voss remember Ansel?** She paid but was not the price.
-- **Why does nobody remember the twin?** They were payer and price together.
-- **Why does Oda set two plates?** The memory is gone; the habit of her hands is not.
-- **Why are your skills not forgotten in The Gift?** They are given, not paid (rule 5). You are the one who loses them.
-- **Do people remember free making?** The old do, and keep quiet. The ban is forty years old.
-- **What became of the twin's body?** It is the first Hollow. *(To show at level 50: the mark on its arm.)*
+- **Why can only you make skills?** A fighting skill needs the training of an oath, and an oath closes the hands it burns. Yours were already sworn in earlier winters, so the page burns black (rule 9).
+- **How did you make the winter?** You missed Oath Night, and in the first winter you never swore.
+- **If hands sworn before cannot be closed, what did the second winter's oath do?** It closed them. Since the winter turns by itself, nothing had to be made. The page after that burned black.
+- **Then why does your body keep a seal and yet make?** The closing belonged to a winter that no longer exists. The training stayed, because it is in the hands.
+- **Why do you remember after chapter 3?** The Voice keeps it for you. It is made of skills, and made things stay.
+- **Why did the Voice not tell you?** It does not want you to end the winter. In chapter 1: *"Someone on your side. Ask me something easier."*
+- **Why not just keep Tam off the ice?** He is already in the water. The winter holds the moment, and spring lets it go.
+- **How can ending 3 save him, then?** People wake where they are standing (rule 7). Last time nobody was near.
+- **Do the numbers agree?** Fifty turns before the game begins: the first took Tam, Maren saved nineteen, and thirty people are gone. That makes 31 names missing out of 400.
+- **Why does Maren not end it?** Only the maker can (rule 7).
+- **Why does nobody notice fifty winters?** They forget. Perrin's register is the only proof.
+- **Do essences hurt anyone?** No. They are small memories that people lose at each turn, lying in the snow. A Hollow picks them up.
+- **Does striking down a Hollow kill a person?** No. The shape scatters for a while.
 
-## Writing cost
-The five possible twin memories need five short versions of one scene. The other lines change only a class name or one sentence.
+## What it costs to build
+- **New people:** Maren, Tam, Hanno, Nell, a few neighbours. Oda, the scribe, the player and the Hollow exist. The First is the player's own model.
+- **New places:** the street, the bell tower, the frozen sea, the lighthouse. The shore, house and oath house return in both winters.
+- **Reused on purpose:** chapter 4 plays in the places of chapters 1 and 2, with things missing.
+- **Chapter 1:** the built scenes stay. New: three of Oda's lines, the street, the letter, the wall.
+- **Unchanged:** crafting, the classes, the level bands, seven chapters.
+- **To make it longer:** add a winter between chapters 4 and 5. **To make it shorter:** cut 2C, 3B, 5B and 6B.

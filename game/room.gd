@@ -32,6 +32,10 @@ static func dress(root: Node) -> void:
 				mesh.set_surface_override_material(i, _look(from.resource_name))
 
 
+static func plaster() -> StandardMaterial3D:
+	return _look("plaster")
+
+
 static func _look(called: String) -> StandardMaterial3D:
 	if _made.has(called):
 		return _made[called]
@@ -64,6 +68,16 @@ static func _look(called: String) -> StandardMaterial3D:
 			m.normal_enabled = called != "paper"
 			m.normal_texture = GRAIN_N
 			m.cull_mode = BaseMaterial3D.CULL_DISABLED
+		"cobble":
+			m.albedo_texture = preload("res://assets/shore/shingle_colour.jpg")
+			m.albedo_color = Color(0.62, 0.62, 0.66)
+			m.normal_enabled = true
+			m.normal_texture = preload("res://assets/shore/shingle_normal.jpg")
+			m.roughness = 0.62
+		"bronze":
+			m.albedo_color = Color(0.36, 0.25, 0.13)
+			m.metallic = 0.8
+			m.roughness = 0.45
 		"soup":
 			m.albedo_color = Color(0.5, 0.27, 0.1)
 			m.roughness = 0.2

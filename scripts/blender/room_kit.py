@@ -1,4 +1,4 @@
-"""Build the two rooms of chapter 1: the player's house and the oath house. All shapes are ours.
+"""Build the places of chapter 1: the player's house, the oath house and the harbour street. All shapes are ours.
 blender -b --factory-startup --python-exit-code 1 -P room_kit.py -- out_folder
 Materials carry only a name (wood, stone, plaster, ...): game/room.gd gives them the textures of the shore, so nothing is stored twice.
 Blender +Y is the far wall, which is -Z in Godot. The door is in the near wall."""
@@ -241,9 +241,66 @@ def house_front():
                 w = min(random.uniform(.18, .4), x + .3 - u); f0, f1 = r / 11, (r + 1.35) / 11; lift = .05 + random.uniform(0, .02)
                 p = lambda f, up: (s * run * (1 - f), h + ridge - slope * run * (1 - f) + up); lo, hi_ = p(f0, lift), p(min(f1, 1), .015)
                 add("shingle", [(u + .004, lo[0], lo[1]), (u + w - .004, lo[0], lo[1]), (u + w - .004, hi_[0], hi_[1]), (u + .004, hi_[0], hi_[1]), (u + .004, lo[0], lo[1] - .035), (u + w - .004, lo[0], lo[1] - .035)], [(0, 1, 2, 3) if s < 0 else (3, 2, 1, 0), (4, 5, 1, 0) if s < 0 else (0, 1, 5, 4)], "wood", random.uniform(.3, .55)); u += w
+        add("boards", [(-x - .3, s * (run - .04), h + ridge - slope * run), (x + .3, s * (run - .04), h + ridge - slope * run), (x + .3, 0, h + ridge - .01), (-x - .3, 0, h + ridge - .01)], [(0, 1, 2, 3) if s < 0 else (3, 2, 1, 0)], "wood", .12)      # nothing shows between the shingles
         add("gable", [(s * x, -y, h), (s * x, y, h), (s * x, 0, h + ridge)], [(0, 1, 2) if s > 0 else (2, 1, 0)], "plaster", .5)
         for v in (-1, 1): beam((s * (x + .06), v * run, h + ridge - slope * run + .03), (s * (x + .06), 0, h + ridge + .05), .08, .16, tone=.4)
     block((-x + .1, -.35, h), (-x + .8, .35, h + ridge + .7), "stone", .7, .04, .02); beam((-x - .32, 0, h + ridge + .06), (x + .32, 0, h + ridge + .06), .16, .1, tone=.35)
     hull("House", (-x - .1, -y - .05, 0), (x + .1, y + .1, h + ridge)); save("house_front", 20000)
 
-house(); house_front(); bowl("bowl", False); bowl("plate", True); oath_house()
+def street():
+    """Harbour street: cobbles, the quay with its steps, the front of the oath house and the bell. The houses are house_front, placed by street.gd.
+    You walk along +Y (-Z in Godot) to the oath house at y = 13.5. The sea is on the +X side from y = -2.5 on."""
+    start(); q = 5.2                          # the edge of the quay
+    nx, ny = 34, 72; co = [(-9 + (q + 9) * i / nx, -21 + 36 * j / ny, random.uniform(-.012, .012)) for j in range(ny + 1) for i in range(nx + 1)]
+    g = add("cobbles", co, [(j * (nx + 1) + i, j * (nx + 1) + i + 1, (j + 1) * (nx + 1) + i + 1, (j + 1) * (nx + 1) + i) for j in range(ny) for i in range(nx)], "cobble", 1, True)
+    tones = [random.uniform(.55, 1) * (.72 if abs(c[0] + .3) > 3.6 else 1) for c in co]     # dirtier along the walls
+    for l in g.data.loops: g.data.color_attributes["Col"].data[l.index].color = shade(tones[l.vertex_index])
+    hull("Ground", (-9, -21, -.5), (q, 15, 0))
+    for r in range(4):                        # the quay down to the water
+        v = -21.0
+        while v < 15:
+            w = random.uniform(.6, 1.3); block((q - .35, v, -.5 * (r + 1)), (q + random.uniform(0, .04), min(v + w, 15) - .015, -.5 * r - .012), "stone", random.uniform(.45, .8) * (1 - .12 * r), .025, .008); v += w
+    for a, b in ((-2.5, 4.0), (6.0, 13.3)):   # the low wall, open at the steps
+        v = a
+        while v < b - .01:
+            w = min(random.uniform(.55, 1.1), b - v); w = b - v if b - v - w < .3 else w
+            block((q - .42, v, 0), (q, v + w - .012, .55), "stone", random.uniform(.6, .95), .03, .012); block((q - .5, v, .56), (q + .06, v + w - .01, .70), "stone", random.uniform(.75, 1), .03, .008); v += w
+        hull(f"Quay{a}", (q - .5, a, 0), (q + .1, b, 2.5))
+    for k in range(8): block((q + .34 * k - .02, 4.02, -.22 * (k + 1) - .5), (q + .34 * (k + 1), 5.98, -.22 * (k + 1)), "stone", random.uniform(.55, .8), .02, .006)
+    hull("Steps", (q + .05, 4, 0), (q + .3, 6, 2.5))
+    # the front of the oath house
+    f, l, r, h, top = 13.5, -5.4, 4.4, 5.2, 8.6; m = (l + r) / 2
+    wall((r, f), (l, f), h, [(3.8, 6.0, 0, 2.95), (1.5, 2.05, 2.0, 4.2), (7.75, 8.3, 2.0, 4.2)], (.85, .44))
+    for a, b in ((1.5, 2.05), (7.75, 8.3)): add("glow", [(r - b, f + .12, 2.0), (r - a, f + .12, 2.0), (r - a, f + .12, 4.2), (r - b, f + .12, 4.2)], [(0, 1, 2, 3)], "glow"); block((r - b - .1, f - .16, 1.86), (r - a + .1, f + .1, 2.0), "stone", .9, .02)
+    add("gable", [(l, f, h), (r, f, h), (m, f, top)], [(0, 1, 2)], "stone", .62)
+    for s, e in ((-1, l), (1, r)):
+        side = [(e, f, 0), (e, f + 6, 0), (e, f + 6, h), (e, f, h)]; add("side", side, [(3, 2, 1, 0) if s < 0 else (0, 1, 2, 3)], "stone", .5)
+        roof = [(e + s * .45, f - .4, h - .3), (m, f - .4, top + .08), (m, f + 6, top + .08), (e + s * .45, f + 6, h - .3)]; add("roof", roof, [(0, 3, 2, 1) if s < 0 else (0, 1, 2, 3)], "wood", .4)
+        beam((e + s * .45, f - .36, h - .28), (m, f - .36, top + .1), .12, .26, tone=.42)
+        u = m + s * 2.15; n = 10; w = [(u - .36 + .72 * i / n, f - .10 - .03 * math.sin(i / n * 9), 4.5 - j / n * 2.3 - (.18 * (1 - abs(i / n - .5) * 2) if j == n else 0)) for j in range(n + 1) for i in range(n + 1)]
+        add("banner", w, [(j * (n + 1) + i, (j + 1) * (n + 1) + i, (j + 1) * (n + 1) + i + 1, j * (n + 1) + i + 1) for j in range(n) for i in range(n)], "banner", 1, True); beam((u - .44, f - .1, 4.52), (u + .44, f - .1, 4.52), .04, .04)
+    for s in (-1, 1):
+        for k in range(5): a = m + s * 1.05 * k / 5; b = m + s * 1.05 * (k + 1) / 5; beam(((a + b) / 2, f + .1, .3), ((a + b) / 2, f + .1, 2.9), .205, .07, tone=.5)
+        for z in (.75, 2.35): beam((m + s * .08, f + .04, z), (m + s * .98, f + .04, z), .03, .12, "iron")
+        beam((m + s * 1.17, f - .04, 0), (m + s * 1.17, f - .04, 3.05), .2, .26, tone=.45)
+    beam((m - 1.4, f - .04, 3.08), (m + 1.4, f - .04, 3.08), .28, .24, tone=.45)
+    for k in range(2): block((m - 1.9 + .35 * k, f - 1.0 + .45 * k, .14 * k), (m + 1.9 - .35 * k, f + .1, .14 * (k + 1)), "stone", .8, .025, .006)
+    hull("Oath", (l, f - .1, 0), (r, f + 1, h)); hull("Stair", (m - 1.9, f - 1.0, 0), (m + 1.9, f, .14))
+    # the bell in its frame
+    x, y = -3.9, 11.4
+    for s in (-1, 1):
+        beam((x + s * .8, y, 0), (x + s * .62, y, 3.5), .2, .2, tone=.55, bevel=.02); beam((x + s * .8, y - .55, .05), (x + s * .8, y + .55, .05), .2, .16, tone=.5); beam((x + s * .8, y - .5, .1), (x + s * .72, y, 1.3), .12, .12, tone=.5); beam((x + s * .8, y + .5, .1), (x + s * .72, y, 1.3), .12, .12, tone=.5)
+        add("cap", [(x - 1.1, y + s * .75, 3.55), (x + 1.1, y + s * .75, 3.55), (x + 1.1, y, 4.15), (x - 1.1, y, 4.15)], [(0, 1, 2, 3) if s < 0 else (3, 2, 1, 0)], "wood", .4)
+    beam((x - .85, y, 3.45), (x + .85, y, 3.45), .22, .24, tone=.5, bevel=.02)
+    beam((x + .32, y - .1, 1.0), (x + .3, y - .02, 3.3), .03, .03, "linen", .6, 0); hull("Bell", (x - .95, y - .6, 0), (x + .95, y + .6, 3))
+    # planks close the gaps between the houses
+    for a, b, v in ((-4.75, -4.75, -9.5), (-4.75, -4.75, -2.5), (-4.75, -4.75, 4.5), (4.8, 4.8, -9.5)):
+        for k in range(7): beam((a, v - .75 + .22 * k, 0), (a + random.uniform(-.02, .02), v - .75 + .22 * k, random.uniform(1.7, 2.1)), .05, .2, tone=random.uniform(.4, .7))
+    hull("Left", (-5.4, -21, 0), (-4.65, 15, 3)); hull("Right", (4.7, -21, 0), (5.3, -2.4, 3)); hull("Back", (-9, -17.4, 0), (6, -16.9, 3))
+    save("street", 60000)
+
+def bell():
+    """Hangs from its own origin, so the game can swing it."""
+    start(); lathe((0, 0, -1), [(.46, 0), (.44, .05), (.36, .2), (.30, .5), (.27, .72), (.16, .84), (.05, .88), (.05, 1.0)], "bronze", 28); beam((0, 0, -1.15), (0, 0, -.6), .05, .05, "iron"); save("bell", 2000)
+
+house(); house_front(); bowl("bowl", False); bowl("plate", True); oath_house(); street(); bell()

@@ -3,12 +3,12 @@
 **Version:** 0.3 (proposal) · **Updated:** 2026-12-25 · [Story](STORY.md) · [Phases](PHASES.md) · [Features](#feature-index) · [Decisions](#decisions) · [Change log](#change-log)
 
 ## Summary
-You wake in a funeral boat with no memory and a voice in your head. You swear the oath of a class, then do what no other fighter can do: make your own skills, name them, and fight with them. At level 50 you swear a second oath, which the world says is impossible, and learn whose voice it is.
+You wake in a funeral boat with no memory and a voice in your head. You swear the oath of a class, then do what no other fighter can do: make your own skills, name them, and fight with them. At level 50 you swear a second oath, which the world says is impossible, and learn whose voice it is. The town has lived the same winter fifty times, and only what you make by hand stays.
 
 | | |
 |---|---|
 | Core fantasy | "I invented that move." |
-| Hook | It is like a class-based action RPG, **and also** every skill is one you built, and the second class you choose rewrites who your companion was |
+| Hook | It is like a class-based action RPG, **and also** every skill is one you built, and the second class you choose decides who you were in another winter |
 | Genre and camera | Action RPG, third person, behind the shoulder [ASSUMPTION] |
 | Players | Single player first [ASSUMPTION] |
 | Platforms and input | Windows PC; gamepad, keyboard and mouse [ASSUMPTION] |
@@ -31,7 +31,7 @@ fight the Hollow → win essences and learn twists → make or change a skill �
 ```
 - **Seconds:** four crafted skills, a basic attack, a dodge.
 - **Minutes:** a fight teaches a weakness; the camp fire is where you rebuild for it.
-- **Hours:** new forms, an Echo with a hard choice, the next level band.
+- **Hours:** new forms, a keepsake with a hard choice, the next level band.
 
 ## Classes
 Five, added one at a time by [phase](PHASES.md). Each brings a weapon, a passive and three forms; [skill crafting](features/skill-crafting/design.md) owns the forms.
@@ -53,12 +53,12 @@ Later, only after these five are fun: rogue, summoner, monk, bard, necromancer.
 | Skill crafting | designed | MVP | Form + essence + twist + drawback, under a power budget; the player names it | [design](features/skill-crafting/design.md) |
 | Dual class | designed | MVP | Second oath at level 50; joins two forms into one move | [design](features/dual-class/design.md) |
 | Third-person combat | designed | MVP | Move, dodge, lock on, one combo per class | [design](features/combat/design.md) |
-| Avatar creator | idea | MVP | Built simply in phase 1: two bodies, name, ready-made faces, hair and colours of the player and, secretly, of the twin | — |
-| Echoes | idea | later | Four memories at first: return each one, or use it for a rare twist | — |
-| Story and dialogue | idea | MVP | Three acts, one companion voice. Chapter 1 is built from its script | — |
+| Avatar creator | idea | MVP | Built simply in phase 1: two bodies, name, ready-made faces, hair and colours | — |
+| Keepsakes | idea | later | Four things that belonged to one boy: give each one back, or use it for a rare twist | — |
+| Story and dialogue | idea | MVP | One winter that comes again, one companion voice. Chapter 1 is built from its script | — |
 
 ## Milestones
-Built in eight small phases, each playable and each with a test: see [Phases and scenes](PHASES.md). Built: phases 0 and 1, both waiting for playtests. Next: **phase 2, The Street**.
+Built in eight small phases, each playable and each with a test: see [Phases and scenes](PHASES.md). Built: phases 0 and 1, both waiting for playtests. Next: **phase 2, The Hunter**.
 
 ## Decisions
 
@@ -69,6 +69,8 @@ Built in eight small phases, each playable and each with a test: see [Phases and
 | D-003 | 2026-12-25 | Proposed: five classes at launch | "many more" at once | Five classes already give ten pairs to animate and balance | scope |
 | D-004 | 2026-12-25 | Build in small phases, scene by scene, with no fixed length | 4 hours with 3 classes; 15 hours with 5 | The user's decision | scope, milestones, level pace |
 
+| D-005 | 2026-12-25 | New main story: The Same Winter | the earlier story about twins and a forgotten city; a tyrant without memory; a ferry of the dead | The user's choice. Play and story are the same thing, and places are used again | story, phases, chapter 1 |
+
 ## Open questions
 - **To confirm:** every [ASSUMPTION] in this folder.
 - **Risk, fun:** is building a skill fun, or homework? Phase 0 answers it.
@@ -77,6 +79,8 @@ Built in eight small phases, each playable and each with a test: see [Phases and
 - **Risk, animation:** fifteen forms need good animation, the weakest part of the current pipeline.
 
 ## Change log
+**0.4 (2026-12-25):** new [story](STORY.md), The Same Winter; phases 2 to 7 changed to match.
+
 **0.3 (2026-12-25):** milestones and fixed length replaced by [phases](PHASES.md).
 
 **0.2 (2026-12-25):** story rules repaired after review; crafting "price" renamed "drawback".

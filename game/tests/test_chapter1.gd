@@ -12,7 +12,7 @@ func _initialize() -> void:
 	SaveGame.path = "user://test_story_%d.json" % OS.get_process_id()
 	var only := OS.get_cmdline_user_args()
 	test_save()
-	for run: Array in [["Swordsman", 0, [0, 0, 0, 0, 0, 1, 0, 1, 0]], ["Mage", 1, [1, 2, 2, 1, 2, 0, 1]]]:
+	for run: Array in [["Swordsman", 0, [0, 0, 0, 0, 0, 1, 0, 1, 0, 1, 0, 0]], ["Mage", 1, [1, 2, 1, 0, 2, 1, 2, 0, 1, 1]]]:
 		if only.is_empty() or run[0] in only:
 			await play(run[0], run[1], run[2])
 	if only.is_empty() or "Swordsman" in only:
@@ -51,12 +51,15 @@ func test_save() -> void:
 	ok(r != null and r.player_name == "Ása" and r.cls == "Mage" and r.price == &"frost" and r.scene == 3, "the story comes back")
 	ok(r.avatar.write() == s.avatar.write(), "the avatar comes back")
 	ok(r.slots[0] == null and r.slots[2].title == "Cold \"Night\"" and r.slots[2].twist == &"split" and r.slots[2].forms[0] == &"burst", "the skills come back")
-	for broken: String in ["", "{", "[]", "{\"version\":1}", "{\"version\":2,\"scene\":1}", "{\"version\":1,\"scene\":\"x\"}"]:
+	for broken: String in ["", "{", "[]", "{\"version\":1}", "{\"version\":3,\"scene\":1}", "{\"version\":1,\"scene\":\"x\"}"]:
 		_write(broken)
 		ok(SaveGame.read() == null, "a broken save is refused: %s" % broken)
-	_write("{\"version\":1,\"scene\":99,\"name\":\"  \",\"cls\":\"King\",\"price\":\"gold\",\"avatar\":{\"body\":-1,\"face\":\"x\",\"hair\":77},\"slots\":[{\"forms\":[\"nuke\"]},5,{\"forms\":[\"slash\"],\"essence\":\"fire\",\"twist\":\"\",\"drawback\":\"\",\"title\":7}]}")
+	for old: Array in [[0, 0], [2, 2], [3, 4], [4, 7]]:
+		_write("{\"version\":1,\"scene\":%d}" % old[0])
+		ok(SaveGame.read().scene == old[1], "an old save goes on at the right scene (%d)" % old[0])
+	_write("{\"version\":2,\"scene\":99,\"name\":\"  \",\"cls\":\"King\",\"price\":\"gold\",\"avatar\":{\"body\":-1,\"face\":\"x\",\"hair\":77},\"slots\":[{\"forms\":[\"nuke\"]},5,{\"forms\":[\"slash\"],\"essence\":\"fire\",\"twist\":\"\",\"drawback\":\"\",\"title\":7}]}")
 	r = SaveGame.read()
-	ok(r != null and r.scene == 4 and r.player_name == "Wren" and r.cls == "Swordsman" and r.price == &"" and r.avatar.write() == Avatar.new().write(), "wrong values become safe ones")
+	ok(r != null and r.scene == SaveGame.SCENES and r.player_name == "Wren" and r.cls == "Swordsman" and r.price == &"" and r.avatar.write() == Avatar.new().write(), "wrong values become safe ones")
 	ok(r.slots[0] == null and r.slots[1] == null and r.slots[2] != null, "a wrong skill is dropped, a good one stays")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(SaveGame.path))
 
@@ -82,7 +85,7 @@ func play(cls: String, body: int, picks: Array) -> void:
 	var seen := {}
 	var fell := false
 	var frames := 0
-	while chapter.story.scene < 4 and frames < 14000:
+	while chapter.story.scene < SaveGame.SCENES and frames < 22000:
 		frames += 1
 		seen[chapter.story.scene] = true
 		if chapter.goal != Vector3.INF and player.free:
@@ -106,13 +109,13 @@ func play(cls: String, body: int, picks: Array) -> void:
 						await tap(&"skill_1")
 		await physics_frame
 	Input.action_release(&"move_forward")
-	ok(chapter.story.scene == 4, "%s: chapter 1 can be finished (scene %d after %d frames)" % [cls, chapter.story.scene, frames])
-	ok(seen.size() == 4, "%s: all four scenes ran" % cls)
+	ok(chapter.story.scene == SaveGame.SCENES, "%s: chapter 1 can be finished (scene %d after %d frames)" % [cls, chapter.story.scene, frames])
+	ok(seen.size() == SaveGame.SCENES, "%s: all scenes ran" % cls)
 	for i in 120:
 		await process_frame
 	ok(talk.picks.is_empty(), "%s: every choice was asked for (%s left)" % [cls, talk.picks])
 	var r := SaveGame.read()
-	ok(r != null and r.scene == 4 and r.cls == cls and r.level() == 5, "%s: the end is saved" % cls)
+	ok(r != null and r.scene == SaveGame.SCENES and r.cls == cls and r.level() == 5, "%s: the end is saved" % cls)
 	ok(r != null and r.slots[0] != null and r.slots[0].title == "Winter Road" and Skill.FORMS[r.slots[0].forms[0]].cls == cls and r.slots[0].essence == r.price, "%s: the named skill is saved" % cls)
 	script_matches(talk.heard, cls)
 	chapter.free()
@@ -139,7 +142,7 @@ func script_matches(heard: Array[String], cls: String) -> void:
 	var script := file.get_as_text().replace("{player_name}", "Ansgar").replace("{skill_name}", "Winter Road")
 	var missing := heard.filter(func(l: String) -> bool: return not script.contains(l) and l not in ["Slash", "Dash", "Flurry", "Bolt", "Burst", "Beam", "To the camp fire", "To the title"])
 	ok(missing.is_empty(), "%s: lines that are not in the script: %s" % [cls, missing])
-	ok(heard.size() > 35, "%s: the scenes were spoken (%d lines)" % [cls, heard.size()])
+	ok(heard.size() > 50, "%s: the scenes were spoken (%d lines)" % [cls, heard.size()])
 
 
 func test_title() -> void:
