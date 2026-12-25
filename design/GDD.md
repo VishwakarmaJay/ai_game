@@ -1,6 +1,6 @@
 # Twicesworn — Game Design Document
 
-**Version:** 0.2 (proposal) · **Updated:** 2026-12-25 · [Story](STORY.md) · [Features](#feature-index) · [Decisions](#decisions) · [Change log](#change-log)
+**Version:** 0.3 (proposal) · **Updated:** 2026-12-25 · [Story](STORY.md) · [Phases](PHASES.md) · [Features](#feature-index) · [Decisions](#decisions) · [Change log](#change-log)
 
 ## Summary
 You wake in a funeral boat with no memory and a voice in your head. You swear the oath of a class, then do what no other fighter can do: make your own skills, name them, and fight with them. At level 50 you swear a second oath, which the world says is impossible, and learn whose voice it is.
@@ -13,7 +13,7 @@ You wake in a funeral boat with no memory and a voice in your head. You swear th
 | Players | Single player first [ASSUMPTION] |
 | Platforms and input | Windows PC; gamepad, keyboard and mouse [ASSUMPTION] |
 | Look | Stylised, painterly, medium-poly: dark sea and stone, bright skills [ASSUMPTION] |
-| Length | About 15 hours to the level cap in the full game [ASSUMPTION] |
+| Length | Not fixed: grows by chapter, about 15 to 30 minutes each [ASSUMPTION] |
 | Engine | Godot 4.8, Forward+ |
 | Title | Working title; not checked for trademarks or existing games |
 
@@ -34,7 +34,7 @@ fight the Hollow → win essences and learn twists → make or change a skill �
 - **Hours:** new forms, an Echo with a hard choice, the next level band.
 
 ## Classes
-Five at launch. Each brings a weapon, a passive and three forms; [skill crafting](features/skill-crafting/design.md) owns the forms.
+Five, added one at a time by [phase](PHASES.md). Each brings a weapon, a passive and three forms; [skill crafting](features/skill-crafting/design.md) owns the forms.
 
 | Class | Plays like | Passive |
 |---|---|---|
@@ -53,15 +53,12 @@ Later, only after these five are fun: rogue, summoner, monk, bard, necromancer.
 | Skill crafting | designed | MVP | Form + essence + twist + drawback, under a power budget; the player names it | [design](features/skill-crafting/design.md) |
 | Dual class | designed | MVP | Second oath at level 50; joins two forms into one move | [design](features/dual-class/design.md) |
 | Third-person combat | idea | MVP | Move, dodge, lock on, basic attack | — |
-| Avatar creator | idea | later | Body, face, hair, voice of the player and, secretly, of the twin | — |
-| Echoes | idea | later | Twelve memories: return each one, or use it for a rare twist | — |
+| Avatar creator | idea | MVP | Simple in phase 1: name, ready-made faces, hair and colours of the player and, secretly, of the twin | — |
+| Echoes | idea | later | Four memories at first: return each one, or use it for a rare twist | — |
 | Story and dialogue | idea | later | Three acts, one companion voice | — |
 
 ## Milestones
-1. **M1, grey-box crafting toy:** one arena, one enemy, Swordsman and Mage, 3 essences, 3 twists. Done when a tester makes three different skills without help and wants to make a fourth.
-2. **M2, second oath toy:** the same arena with both classes joined. Done when a joined move wins a fight in a way one class cannot.
-3. **M3, vertical slice, 20 to 30 minutes:** the boat, the camp, one region, one Echo, one boss, and a compressed version of the second oath.
-4. **Decide:** full game, smaller game, or stop.
+Built in eight small phases, each playable and each with a test: see [Phases and scenes](PHASES.md). Next: **phase 0, the arena**.
 
 ## Decisions
 
@@ -70,15 +67,18 @@ Later, only after these five are fun: rogue, summoner, monk, bard, necromancer.
 | D-001 | 2026-12-25 | Players craft skills, choose a class, and gain a second class at level 50 | — | The user's idea | everything |
 | D-002 | 2026-12-25 | Proposed: single player first | co-op; online world | Networking and servers multiply the work, and freely built skills are hard to balance between players | scope |
 | D-003 | 2026-12-25 | Proposed: five classes at launch | "many more" at once | Five classes already give ten pairs to animate and balance | scope |
+| D-004 | 2026-12-25 | Build in small phases, scene by scene, with no fixed length | 4 hours with 3 classes; 15 hours with 5 | The user's decision | scope, milestones, level pace |
 
 ## Open questions
 - **To confirm:** every [ASSUMPTION] in this folder.
-- **Risk, fun:** is building a skill fun, or homework? M1 answers it.
-- **Risk, wait:** level 50 arrives after about 10 hours. "Slips" let players taste other classes much earlier; watch whether that is enough.
-- **Risk, scope:** 15 hours with five classes is a very large project for one person. Only M1 to M3 are planned.
+- **Risk, fun:** is building a skill fun, or homework? Phase 0 answers it.
+- **Risk, wait:** level 50 arrives in chapter 6. "Slips" let players taste other classes earlier, and phase 0 tests a joined skill first.
+- **Risk, scope:** all seven chapters are still a large project for one person. Each phase is a safe place to stop or change.
 - **Risk, animation:** fifteen forms need good animation, the weakest part of the current pipeline.
 
 ## Change log
+**0.3 (2026-12-25):** milestones and fixed length replaced by [phases](PHASES.md).
+
 **0.2 (2026-12-25):** story rules repaired after review; crafting "price" renamed "drawback".
 
 **0.1 (2026-12-25):** first proposal, with [story](STORY.md), [skill crafting](features/skill-crafting/design.md) and [dual class](features/dual-class/design.md).

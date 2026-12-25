@@ -48,7 +48,7 @@ At a camp fire the player joins parts into a skill, tests it on a dummy, names i
 | Name | Value | Unit | What to watch in playtests |
 |---|---|---|---|
 | Budget | 20 + level | points | Growth is felt, old skills stay useful |
-| Form cost | 0 to 8 | points | Dash 5, Burst 8; basic forms 0 |
+| Form cost | 0 to 8 | points | Dash 5, Burst 8, Beam 5, Flurry 3; basic forms 0 |
 | Essence cost | 5 | points | All equal, so the choice is about effect |
 | Twist cost | 10 | points | Too dear at level 1, natural by level 10 |
 | Drawback refund | 10 | points | Players use drawbacks, but not always the same one |
@@ -69,6 +69,10 @@ These parts give 3,150 recipes with one form (15 × 6 × 7 × 5). Many will feel
 - [ASSUMPTION] Every number above. A script must check every recipe at levels 1, 10, 25 and 50 before balance is trusted.
 - [ASSUMPTION] Some twists do nothing useful with some forms, such as Return on Guard. Each pair needs a defined result, or the screen greys it out.
 
+## Phase 0 version
+Built: the six Swordsman and Mage forms; Fire, Frost, Storm; Split, Linger, Repeat; Patience and Breath. The numbers are at the top of `game/skill.gd` and `game/skill_runner.gd`. There is no mana yet, so Focus and Blood wait. Skills are not saved when the game closes.
+
 ## History
+- 2026-12-25: phase 0 version built.
 - 2026-12-25: "price" renamed "drawback"; in the story a price is a memory. An essence pays once.
 - 2026-12-25: designed.

@@ -39,9 +39,7 @@ Both orders are allowed, so a Mage who becomes a Swordsman differs from a Swords
 | Level cap | 60 | level | Enough time to enjoy the pair |
 | Slips | 15, 30, 40 | level | Do players remember them at 50? |
 | Joining cost | 10 | points | Joined skills are better in use, not only in damage |
-| Minutes per level | 4 + 0.36 × level | minutes | About 4 at the start, 22 near 50 |
-| Time to level 50 | about 10.6 | hours | Shorten the curve if players leave before it |
-| Time to level 60 | about 14.6 | hours | — |
+| Level pace | set by [chapter](../../PHASES.md) | — | No grinding: a chapter carries the player through its level range |
 
 There are 10 pairs and 180 ordered joins (10 × 3 × 3 × 2). All of them must work from one rule, "start where the first ended", not from 180 hand-made moves.
 
@@ -53,5 +51,10 @@ There are 10 pairs and 180 ordered joins (10 × 3 × 3 × 2). All of them must w
 - [ASSUMPTION] All numbers.
 - [ASSUMPTION] The choice is permanent. If testers dislike that, allow a change after the story ends.
 
+## Phase 0 version
+One joined skill, Dash then Burst, at test level 50. Each half deals 65% damage. The twist belongs to the last form.
+
 ## History
+- 2026-12-25: first joined skill built.
+- 2026-12-25: hour-based level curve replaced by chapter ranges.
 - 2026-12-25: designed.

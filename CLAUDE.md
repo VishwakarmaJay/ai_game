@@ -1,6 +1,6 @@
 # Game development environment
 
-Blender 5.3 to GLB to Godot 4.8 (GDScript, Forward+), with FFmpeg for media. The proposed game is Twicesworn (`design/GDD.md`); the user has not confirmed it, so ask before treating open choices as settled.
+Blender 5.3 to GLB to Godot 4.8 (GDScript, Forward+), with FFmpeg for media. The proposed game is Twicesworn (`design/GDD.md`); the user chose to build it in phases (`design/PHASES.md`). Ask before treating items marked [ASSUMPTION] as settled.
 
 ## Machine limits
 RTX 3050 Laptop with **4 GB VRAM**, about 20 GB usable RAM, one SSD and no backup drive. Target 1080p, 60 fps, under 3 GB VRAM. Run one GPU-heavy program at a time. No C++ compiler and no .NET SDK.
@@ -11,6 +11,8 @@ Run from this folder in Bash. `.claude/settings.json` sets `GODOT`, `BLENDER_EXE
 - Godot: `"$GODOT" --headless --path <project> ...`
 - Blender script: `"$BLENDER_EXE" -b --factory-startup --python-exit-code 1 -P script.py -- args`
 - Blender tools: `python .claude/skills/blender-core/scripts/run_in_blender.py --list`
+- Game: `"$GODOT" --path game`. After changing it: `"$GODOT" --headless --path game --fixed-fps 60 --script res://tests/test_phase0.gd` (run `--headless --path game --import` first on a fresh copy)
+- Rebuild the characters: `scripts/blender/game_characters.py` (usage at the top of the file; the two animation libraries are in `C:/Projects/_tools/anim_downloads`)
 - Full Blender-to-Godot check: `python tests/bridge/run.py`
 
 ## Rules

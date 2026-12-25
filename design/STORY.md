@@ -56,7 +56,7 @@ Tobin Reck is sent to arrest you. Instead he sees your skill outshine his own. A
 
 **Turn:** you make a skill in front of a crowd. By morning, children are playing at it in the street and using the name you gave it. The Canon puts a price on your head.
 
-## Act 2: The Twelve Echoes (levels 15 to 49)
+## Act 2: The Echoes (levels 15 to 49)
 To hide from the Canon and to grow, you search for **Echoes**, strong memories left by the forgotten. Each one is a small story. Each gives a choice:
 - **Use it** and gain a rare twist. The memory is spent.
 - **Return it** to someone who should have had it. You gain nothing but their face.
@@ -94,7 +94,7 @@ Whatever you choose, the Canon closes. Its finished skills and its seals end. Wh
 
 **2. Your Turn.** You pay with yourself. Ansel is remembered. Your twin wakes in the body, and everyone who knew you now knows only them. If you start again, it is an ordinary new game with one change: the voice in your head now sounds like you. Nobody explains it.
 
-**3. The Gift.** Only if you returned every Echo. No person is the price. The families you visited already hold twelve pieces of Ansel, and they say its name aloud. A great making can carry it to everyone, and a gift can pay for it (rule 5). You give away **every skill you ever made**, your whole book. You lose all of it, and everyone else keeps it. Ansel is remembered, anyone may make, and you both stay.
+**3. The Gift.** Only if you returned every Echo. No person is the price. The families you visited already hold the missing pieces of Ansel, and they say its name aloud. A great making can carry it to everyone, and a gift can pay for it (rule 5). You give away **every skill you ever made**, your whole book. You lose all of it, and everyone else keeps it. Ansel is remembered, anyone may make, and you both stay.
 
 Your skill book is empty. You walk out through the city and hear a child shout the name of the first skill you ever made, and it answers.
 
